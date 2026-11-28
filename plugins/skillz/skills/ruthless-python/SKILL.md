@@ -64,7 +64,7 @@ to cases the rule doesn't literally cover.
       def from_user(cls, user: User) -> Self: ...
   ```
 
-- **Rule 5a — Construction belongs to the resulting model.** When a function parses, normalizes, groups, or summarizes inputs into a model, make it a named `@classmethod` on the model it returns: `Source.from_record(...)`, `Review.from_sources(...)`, `ReviewList.from_records(...)`. Use instance methods for behavior on an existing instance; use collection models for behavior requiring the whole collection. Choose ownership by the invariant being enforced and the result being constructed, not merely the first argument's type.
+- **Rule 5a — Construction belongs to the resulting model.** When a function parses, normalizes, groups, or summarizes inputs into a model, make it a named `@classmethod` on the model it returns: `Source.from_record(...)`, `Review.from_sources(...)`, `ReviewList.from_records(...)`. Use instance methods for behavior on an existing instance; use collection models for behavior requiring the whole collection. Choose ownership by the invariant being enforced and the result being constructed, not merely the first argument's type. The classmethod's name says what it builds from: `from_<input>` (`Order.from_row`) or, for a factory built from flags, `for_<purpose>`. A bare `of`, `make`, `create` or `new` names nothing.
 
   Reuse existing canonical models and schemas before introducing another representation. Derive unchanged fields through the framework's supported schema mechanism, with an explicit field allowlist at API boundaries. Declare only genuinely additional or transformed fields. Keep database querying in the model's manager/queryset and transport concerns in thin handlers; pure constructors should not fetch their own inputs.
 
@@ -243,6 +243,7 @@ See `references/pydantic.md` for model factory patterns.
 | `def helper(model: M, ...)` in a utils module                     | A method on `M`                                                 |
 | `def f(model: M, ...)` at module level beside `M`'s owner         | A method on `M`                                                 |
 | `def build_x(...) -> X` free-function constructor                 | `@classmethod` on `X` (Rule 5a)                                 |
+| `@classmethod def of(...)` / `make` / `create`                    | `from_<input>` / `for_<purpose>` (Rule 5a / Rule 14)            |
 | `class X:` with no base that carries state                        | `BaseModel`, non-field state in `PrivateAttr` (Rule 4)          |
 | `def _make_user(...) -> User` in a test file                      | `@pytest.fixture` returning the factory                         |
 | Three-arm `if isinstance(x, A): ... elif ...`                     | `match x: case A(): ...`                                        |
