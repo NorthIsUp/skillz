@@ -44,7 +44,7 @@ rm "$base.json"
 [ -f "$dir/p12.pass" ] || openssl rand -hex 24 > "$dir/p12.pass"
 # OpenSSL 3's default p12 cipher is one `security import` rejects; LibreSSL has no -legacy flag and doesn't need it.
 legacy=
-openssl version | grep -q '^OpenSSL 3' && legacy=-legacy
+grep -q '^OpenSSL 3' <<<"$(openssl version)" && legacy=-legacy
 openssl x509 -inform DER -in "$base.cer" -out "$base.pem"
 openssl pkcs12 -export $legacy -inkey "$base.key" -in "$base.pem" -out "$base.p12" -passout "file:$dir/p12.pass"
 rm "$base.pem"
