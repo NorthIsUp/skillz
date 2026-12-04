@@ -59,3 +59,7 @@ the lint gate mise installs, is `skillz:ruthless-hk`.
 Walk the diff against the bar. For each violation, quote the line and give the replacement. Lead with the rule number ("Rule 3: `[tasks.build]` in mise.toml, move it to `mise-tasks/build`") so the author can map the feedback back to the standard.
 
 `NorthIsUp/template-python` and `template-rust` still define tasks as `[tasks.*]` tables, which breaks Rule 3. When a repo starts from one, move the tasks into `mise-tasks/`.
+
+## Review workflow
+
+For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

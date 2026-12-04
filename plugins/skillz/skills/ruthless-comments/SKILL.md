@@ -80,3 +80,7 @@ covers, whatever the file already does. Match the surrounding file on comment
 density and docstring shape only; what goes inside one still follows the why
 rule. For the long story, link the doc or the code instead of inlining it. A
 one-liner is the win when it's genuinely complete.
+
+## Review workflow
+
+For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

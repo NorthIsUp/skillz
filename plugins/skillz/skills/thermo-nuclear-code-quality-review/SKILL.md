@@ -67,6 +67,10 @@ Apply the baseline prompt above, plus these explicit review rules:
    - If related updates can leave state half-applied, push for a more atomic structure.
    - Do not over-index on micro-optimizations, but do flag avoidable orchestration complexity that makes the implementation more brittle.
 
+## Required Step: Run Parallel Review Axes
+
+Follow the [parallel review and synthesis workflow](references/review-axes.md). Run separate agents for files, apps or domains, code-unit roles, and a reviewer-selected dimension. Apply the loaded Ruthless rules within those passes, log findings as work progresses, and run the joint second pass before consolidating the review.
+
 ## Required Step: Apply the `skillz:ruthless-*` Skills
 
 The rules above are stack-agnostic. The `skillz:ruthless-*` skills hold the per-stack bar, and applying them is not optional. Before reviewing, load `skillz:ruthless-comments` and every language/framework skill the diff hits:
@@ -91,6 +95,10 @@ The rules above are stack-agnostic. The `skillz:ruthless-*` skills hold the per-
   - complete relocation of tests and fixtures when code moves
 - Cite the skill and rule in every finding (`skillz:ruthless-python Rule 3: ...`), quote the line, give the replacement. Don't restate the rule's reasoning: the skill carries it.
 - If a skill can't be loaded, name it in the review as skipped. Don't approximate it.
+
+## Required Step: Review Every Added Function and Method with Haiku
+
+Run the [per-callable PR review](references/callable-review.md) for every review. Share the inventory and Haiku results with the Python and Django passes when they apply.
 
 ## Required Step: Apply `ponytail:ponytail` and `ponytail:ponytail-review`
 
@@ -201,12 +209,12 @@ Prefer a smaller number of high-conviction comments over a long list of cosmetic
 
 ### Required section: Class and function inventory
 
-Whenever the diff touches Python, the review includes a table of every class and module-level function the diff adds or changes. A review without it is incomplete.
+Whenever the diff touches Python, the review includes a table of every class, function, and method the diff adds or changes. A review without it is incomplete.
 
 | file:line | name | kind | verdict (`skillz:ruthless-python` Rules 4/5/5a) | fix |
 | --------- | ---- | ---- | ----------------------------------------------- | --- |
 
-`kind` is class, function, classmethod or method. The verdict is pass or the rule it breaks: a stateful class that isn't a `BaseModel` (Rule 4), a free function that belongs on a type (Rule 5), a constructor outside the type it returns (Rule 5a). `fix` names the owner and the new signature.
+`kind` is class, function, classmethod, staticmethod, property, or method. The verdict is pass or the rule it breaks: a stateful class that isn't a `BaseModel` (Rule 4), a free function that belongs on a type (Rule 5), a constructor outside the type it returns (Rule 5a). `fix` names the owner and the new signature.
 
 ## Approval Bar
 

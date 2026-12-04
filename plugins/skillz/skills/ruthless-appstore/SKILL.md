@@ -93,3 +93,7 @@ New app: the template's `SETUP.md`. Adding TestFlight to an app that predates th
 - `references/ci.md` — runner, cache measurements (and the DerivedData disagreement), sharded tests, Linux Transporter.
 - `references/credentials.md` — file layout, the 1Password item, the auto-mode hand-off, setup order for an app that predates the template.
 - `references/macos.md` — Mac App Store without Xcode, Developer ID and notarization, Sparkle auto-update.
+
+## Review workflow
+
+For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

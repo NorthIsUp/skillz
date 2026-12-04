@@ -285,9 +285,15 @@ See `references/pydantic.md` for model factory patterns.
 
 Walk the diff against the bar. For each violation, quote the line and propose the replacement. Lead with the rule number ("Rule 3: `dict[str, Any]` return — model as `UserRecord` (TypedDict)") so the author can map feedback back to the standard.
 
+For PR review, run the [per-callable Haiku review](../thermo-nuclear-code-quality-review/references/callable-review.md) on every added Python function or method. Apply Python naming, ownership, and typing rules to each entry. Reuse the per-callable results when the other review skills already ran the same checks.
+
 ## Reference files (load on demand)
 
 - `references/typing.md` — eliminating `Any`, when each container type fits, `Protocol` vs `ABC`, generics, `Self`, `TypeGuard`, `assert_never` for exhaustiveness.
 - `references/async.md` — the four-rung library ladder, `TaskGroup` patterns, `asyncio.timeout`, `asyncstdlib` recipes, `anyio.Path`, memory streams.
 - `references/pydantic.md` — model design, validators, settings, discriminated unions, model factories for tests, `pydantic-ai` agent shape, Tortoise ORM + `pydantic_model_creator`.
 - `references/fastapi.md` — router and endpoint shape, dependency injection (`Depends`), lifespan + Tortoise wiring, error responses, testing with `httpx.AsyncClient`.
+
+## Review workflow
+
+For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.
