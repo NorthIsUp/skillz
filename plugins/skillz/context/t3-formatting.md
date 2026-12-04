@@ -15,7 +15,7 @@ to markdown:
   and squeezes a prose neighbour to a word per line. Every cell is a few
   words, and code in a cell is a bare name, never a call or signature. A row
   that needs a sentence or a snippet is a list item instead:
-  `` - `capture_preliminary` (classmethod) — move to the manager ``, with the
+  ``- `capture_preliminary` (classmethod) — move to the manager``, with the
   snippet on an indented line or in a fence below.
 - A prose column still too narrow gets a minimum width from its header:
   `&nbsp;` doesn't break, so `| verdict&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |`
