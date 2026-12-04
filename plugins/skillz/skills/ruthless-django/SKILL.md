@@ -378,3 +378,11 @@ signal is untraceable at 3am.
 
 Migrations get read before merge — a migration is a production
 statement, not a generated artifact.
+
+## Reviewing Django PRs
+
+For PR review, run the [per-callable Haiku review](../thermo-nuclear-code-quality-review/references/callable-review.md) on every added function or method in the Django diff. Apply Django model and manager ownership and verify app boundaries against callers and public APIs. Reuse the per-callable results when the other review skills already ran the same checks.
+
+## Review workflow
+
+For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

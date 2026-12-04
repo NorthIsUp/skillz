@@ -83,3 +83,7 @@ free-return, homelab-gitops and skillz. hk (and pkl, on 1.x) is installed by mis
 ## Reviewing hk (PRs, diffs)
 
 Walk the diff against the bar. For each violation, quote the line and give the replacement. Lead with the rule number ("Rule 4: pytest in pre-commit, move it to pre-push with `exclusive = true`") so the author can map the feedback back to the standard.
+
+## Review workflow
+
+For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

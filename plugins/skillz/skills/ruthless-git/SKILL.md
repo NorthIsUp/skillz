@@ -96,3 +96,7 @@ Bypassing a hook is `skillz:never-no-verify`. Dependent PRs are
 ## Reviewing git hooks (PRs, diffs)
 
 Walk the diff against the bar. For each violation, quote the line and give the replacement. Lead with the rule number ("Rule 6: the dispatcher pipes stdin into the first provider only, buffer it and replay it") so the author can map the feedback back to the standard.
+
+## Review workflow
+
+For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

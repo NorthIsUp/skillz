@@ -82,3 +82,7 @@ Walk the diff against the bar. For each violation, quote the line and propose th
 - `references/concurrency.md` — isolation choices, the Swift 6 errors PixKidz hit and their fixes, the `CADisplayLink` weak proxy.
 - `references/testing.md` — Swift Testing, sharding, golden images, architecture tests, timing budgets, UI tests and simulators on Xcode 27.
 - `references/swiftui.md` — pixel-art scaling, fits-or-scroll, paging scroll views and committing on settle, safe areas.
+
+## Review workflow
+
+For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.
