@@ -10,6 +10,17 @@ to markdown:
   with bucket lists under it (`**✅ complete**`, then `- 📦 item — state`).
 - Item/state pairs are a list (`- 🔀 #44 OPEN — waiting on CI`) or a table of
   at most 3 short columns; no dotted leaders.
+- Markdown can't set a column width: the browser sizes each column by its
+  longest unbreakable run, so one long inline-code span takes its full width
+  and squeezes a prose neighbour to a word per line. Every cell is a few
+  words, and code in a cell is a bare name, never a call or signature. A row
+  that needs a sentence or a snippet is a list item instead:
+  ``- `capture_preliminary` (classmethod) — move to the manager``, with the
+  snippet on an indented line or in a fence below.
+- A prose column still too narrow gets a minimum width from its header:
+  `&nbsp;` doesn't break, so `| verdict&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |`
+  holds the column at that width. Pad only prose columns, never past ~20
+  characters, or the table overflows a phone.
 - "PR merged" is a line of its own: `### 🚢 [#53](url) MERGED → main (\`7883297\`)`.
 - A question is a `> [!IMPORTANT]` callout: a bold `❓` question line, then
   an `| ID | Option | Cost |` table (ID bold, ⭐ after the recommended one's
