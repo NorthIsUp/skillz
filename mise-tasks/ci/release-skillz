@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+#MISE description="Bump and publish Skillz for this main push"
+#MISE tools={gh="latest", jq="latest", "npm:prettier"="latest"}
+# Git and the shell are provided by the checkout runner.
+set -euo pipefail
+
+source_commit=${GITHUB_SHA:?GITHUB_SHA is required}
+manifest=plugins/skillz/.claude-plugin/plugin.json
+
+for attempt in 1 2 3; do
+  git fetch origin main --tags
+  git switch --detach origin/main
+  git merge-base --is-ancestor "$source_commit" HEAD
+
+  # A rerun must publish the version already assigned to this push.
+  release_commit=$(git log -1 --format=%H --fixed-strings --grep="Skillz-Source: $source_commit")
+  if [[ -n "$release_commit" ]]; then
+    version=$(git show "$release_commit:$manifest" | jq -er '.version')
+    break
+  fi
+
+  scripts/bump-plugin.sh skillz patch
+  version=$(jq -er '.version' "$manifest")
+  git add -- "$manifest" plugins/skillz/.codex-plugin/plugin.json .claude-plugin/marketplace.json
+  git -c user.name='github-actions[bot]' \
+    -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+    commit -m "chore(release): bump skillz to $version" -m "Skillz-Source: $source_commit"
+  if git push --atomic origin HEAD:refs/heads/main "HEAD:refs/tags/skillz-v$version"; then
+    break
+  fi
+  if [[ "$attempt" == 3 ]]; then
+    exit 1
+  fi
+  git switch --detach origin/main
+done
+
+tag="skillz-v$version"
+if ! gh release view "$tag" >/dev/null 2>&1; then
+  gh release create "$tag" --verify-tag --title "skillz v$version" --generate-notes
+fi

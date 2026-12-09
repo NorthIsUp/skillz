@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Publish remaining marketplace plugin versions"
+#MISE tools={gh="latest", jq="latest"}
+# Git and the shell are provided by the checkout runner.
+set -euo pipefail
+
+exec scripts/release-plugins.sh
