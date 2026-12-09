@@ -381,7 +381,7 @@ statement, not a generated artifact.
 
 ## Reviewing Django PRs
 
-For PR review, run the [per-callable Haiku review](../thermo-nuclear-code-quality-review/references/callable-review.md) on every added function or method in the Django diff. Apply Django model and manager ownership and verify app boundaries against callers and public APIs. Reuse the per-callable results when the other review skills already ran the same checks.
+For PR review, run the [per-callable review](../thermo-nuclear-code-quality-review/references/callable-review.md) on every added function or method in the Django diff. Apply Django model and manager ownership and verify app boundaries against callers and public APIs. Reuse the per-callable results when the other review skills already ran the same checks.
 
 ## Review workflow
 

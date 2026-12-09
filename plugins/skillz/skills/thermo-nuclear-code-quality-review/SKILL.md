@@ -96,9 +96,9 @@ The rules above are stack-agnostic. The `skillz:ruthless-*` skills hold the per-
 - Cite the skill and rule in every finding (`skillz:ruthless-python Rule 3: ...`), quote the line, give the replacement. Don't restate the rule's reasoning: the skill carries it.
 - If a skill can't be loaded, name it in the review as skipped. Don't approximate it.
 
-## Required Step: Review Every Added Function and Method with Haiku
+## Required Step: Review Every Added Function and Method with a Fast Model
 
-Run the [per-callable PR review](references/callable-review.md) for every review. Share the inventory and Haiku results with the Python and Django passes when they apply.
+Run the [per-callable PR review](references/callable-review.md) for every review. Share the inventory and callable review results with the Python and Django passes when they apply.
 
 ## Required Step: Apply `ponytail:ponytail` and `ponytail:ponytail-review`
 
