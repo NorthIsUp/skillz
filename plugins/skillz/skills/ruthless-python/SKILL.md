@@ -147,19 +147,19 @@ to cases the rule doesn't literally cover.
   - Datetimes are timezone-aware (`datetime.now(UTC)`, never `utcnow()`); a naive one needs a comment saying whose clock it is.
   - If an int or str is required for API compatibility, the name carries the unit (`datetime_iso`, `epoch_ts`, `epoch_ms`, `timeout_seconds`, `ttl_ms`).
 
-- **Rule 12 — Multiline strings with visual layout use `inspect.cleandoc`.** SQL, code you `exec`/`eval` or template out, prompts, help text: anything a reader scans as a block. `cleandoc` lets the literal sit at the code's own indent and strips the leading newline, the trailing whitespace line and the common indent, so the source reads like the output. `textwrap.dedent` leaves the first and last blank lines in; flush-left literals break the code's shape.
+- **Rule 12 — Use `inspect.cleandoc` for every triple-quoted string literal outside docstrings.** Indent the string body within its enclosing code block. `cleandoc` removes the common indentation and trims leading and trailing blank lines while preserving relative indentation. Leave docstrings as plain literals so Python recognizes them.
 
   ```python
   from inspect import cleandoc
 
-  QUERY = cleandoc("""
-      SELECT id, email
-      FROM users
-      WHERE created_at > %(since)s
-  """)
+  def foo() -> str:
+      return cleandoc("""
+          hi
+          ho
+      """)
   ```
 
-  One-line strings and strings whose whitespace is the data (fixtures, golden output) stay as they are.
+  Use ordinary quoted strings for one-line text. If a fixture or golden output needs exact whitespace, encode it explicitly with escapes in adjacent quoted strings.
 
 - **Rule 13 — Every module explicitly declares its public interface with `__all__`.** List the names callers may rely on, including intentional re-exports; everything else is internal. This applies to every Python module, including package `__init__.py` files. A module with no public interface declares `__all__ = []`. Keep the list explicit and update it when the supported interface changes; do not generate it from `globals()` or expose imported dependencies by accident. `__all__` documents the supported contract and controls wildcard imports; it does not prevent explicit imports of internal names. A package's public exports go through its `__init__.py` and its `__all__`, and nowhere else: no central `module_exports.py` registry, no `exports.py`/`public.py` side module. A second list of exports drifts from the package, and callers can't tell which one is the contract.
 - **Rule 14 — Names say what the value is, and booleans read as a question.** A name, private `_` ones especially, names the thing in its role, not its type or a verb: `_current_request_run = HttpRequest()`, not `_run`. A boolean starts with a verb that makes it a yes/no question: `is_request_active`, `has_local_context`, `can_retry`, `should_flush`, not `active`, `local_context` or `retry`. It asks the positive question: `is_ready` and `use_cache`, never `is_not_ready` or `disable_cache`, so a negation reads `not is_ready` rather than a double negative. Collections are plural (`users`, not `user_list` or `data`) and mappings are `<value>_by_<key>` (`user_by_id`). No abbreviations beyond universal ones (`id`, `url`, `db`): `request` and `config`, not `req`, `cfg`, `tmp` or `mgr`. Functions and methods are verbs, attributes and properties are nouns: `load_user()`, not `user()`; a `total` property, not `get_total`. Never shadow a builtin: `user_id` and `kind`, not `id`, `type`, `list`, `input` or `hash`. The type stays out of the name, since the annotation carries it (`users: list[User]`, not `users_list`), unless the type word is the action: `list_users()`, `to_dict()`, `as_set()`. Loop variables name the item (`for order in orders`); `x` and `i` belong only inside a one-line comprehension.
@@ -273,7 +273,7 @@ See `references/pydantic.md` for model factory patterns.
 | `timeout: int` / `ttl: int` (unit only in docs)                   | `timeout: timedelta`; `timeout_seconds` at an API               |
 | `created_at: str` / epoch `int` on a model                        | `created_at: datetime` (tz-aware)                               |
 | `datetime.utcnow()`                                               | `datetime.now(UTC)`                                             |
-| Flush-left `"""` SQL/code block, or `textwrap.dedent`             | `inspect.cleandoc(""" ... """)` at the code's indent (Rule 12)  |
+| Triple-quoted string outside a docstring without `cleandoc`       | `inspect.cleandoc(""" ... """)` at the code's indent (Rule 12)  |
 | `_run = HttpRequest()` / `active: bool`                           | `_current_request_run` / `is_request_active` (Rule 14)          |
 | `is_not_ready` / `disable_cache`                                  | `is_ready` / `use_cache` (Rule 14)                              |
 | `user_list`, `data`, `req`, `cfg`                                 | `users`, `user_by_id`, `request`, `config` (Rule 14)            |
@@ -286,7 +286,7 @@ See `references/pydantic.md` for model factory patterns.
 
 Walk the diff against the bar. For each violation, quote the line and propose the replacement. Lead with the rule number ("Rule 3: `dict[str, Any]` return — model as `UserRecord` (TypedDict)") so the author can map feedback back to the standard.
 
-For PR review, run the [per-callable Haiku review](../thermo-nuclear-code-quality-review/references/callable-review.md) on every added Python function or method. Apply Python naming, ownership, and typing rules to each entry. Reuse the per-callable results when the other review skills already ran the same checks.
+For PR review, run the [per-callable review](../thermo-nuclear-code-quality-review/references/callable-review.md) on every added Python function or method. Apply Python naming, ownership, and typing rules to each entry. Reuse the per-callable results when the other review skills already ran the same checks.
 
 ## Reference files (load on demand)
 
