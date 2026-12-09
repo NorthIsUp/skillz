@@ -1,0 +1,11 @@
+---
+name: review-loop
+description: Apply a checklist to every item in a defined scope using lightweight reviewers. Use for exhaustive per-function, per-file, per-task, or per-record checks.
+---
+
+# Review Loop
+
+1. Establish the scope and checklist from the request and applicable skills. Build an inventory with stable identifiers, such as a path and qualified symbol name. Reuse existing evidence for matching items and checks at the same revision.
+2. Delegate unchecked items to lightweight subagents. Prefer an available fast model from the parent agent's provider. If the runtime selects the model, inherit its provider and model defaults. Use another provider only when the user requests or authorizes it. Record the provider and model when known. If delegation is unavailable, report the missing delegated coverage.
+3. Give each reviewer its assigned items, context, and checklist. Batch entries when useful. Require an individual result for every applicable check on every item, with evidence and a concrete fix for findings. Record why any check is inapplicable.
+4. Compare the results to the inventory and retry missing coverage. Validate findings against the source and report any remaining gaps.

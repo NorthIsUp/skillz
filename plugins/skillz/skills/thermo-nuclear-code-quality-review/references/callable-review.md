@@ -1,8 +1,7 @@
 # Per-callable PR review
 
 1. Compare the PR head to its merge base. Inventory every added named function and method, including async and nested functions, class and static methods, properties, and test helpers. Use the diff and syntax tree or enclosing definitions to identify additions, and check renames and moves against the base. Key each entry by file, qualified name, and line.
-2. Loop over the inventory with an available fast model, such as Claude Haiku, a GPT mini model, or Gemini Flash. Choose from the models available in the current environment and record which one ran. Give the reviewer the definition, its owning module or class, relevant callers and imports, public API conventions, and the applicable rules. Batch entries if useful. For each entry, loop over the five checks below and every additional rule from the loaded skills that applies to that callable. Require a separate result for each check, citing the skill and rule. Determine applicability from the callable’s implementation, ownership, and call sites.
-3. Reconcile the results against the inventory. Retry any missing entries or checks. Validate findings against the source, cite file and line, and give a concrete fix. Record each check as pass, finding, or inapplicable with a reason. If no fast model is available, report the pass as incomplete and name the missing coverage.
+2. Run [review-loop](../../review-loop/SKILL.md) on that inventory. Give reviewers each definition, its owner, relevant callers and imports, public API conventions, and applicable rules. Apply the five checks below plus every other loaded rule relevant to the callable. Cite the skill and rule for each finding.
 
 Use the loaded rules as the source of the checklist. For example, add async I/O checks for a network client, validation and canonical schema checks for a parser, and query placement and efficiency checks for a Django database operation. Apply PR-wide rules such as file size in the broader review.
 
