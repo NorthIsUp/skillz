@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
 
+env:
+  MISE_ENV: ci
+
 permissions:
   contents: write
 
@@ -21,12 +24,17 @@ jobs:
           install: true
           cache: true
 
-      - name: Auto-bump plugins changed since their last release
+      - name: Publish Skillz for this main push
         env:
           GH_TOKEN: ${{ github.token }}
-        run: mise run auto-bump
+        run: mise run ci:release-skillz
+
+      - name: Auto-bump other plugins changed since their last release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mise run ci:release-bump-plugins
 
       - name: Release new plugin versions
         env:
           GH_TOKEN: ${{ github.token }}
-        run: mise run release
+        run: mise run ci:release-publish-plugins

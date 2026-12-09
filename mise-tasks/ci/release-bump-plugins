@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Bump changed marketplace plugins"
+#MISE tools={jq="latest", "npm:prettier"="latest"}
+# Git and the shell are provided by the checkout runner.
+set -euo pipefail
+
+exec scripts/auto-bump-plugins.sh
