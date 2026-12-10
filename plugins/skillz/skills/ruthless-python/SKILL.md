@@ -286,7 +286,7 @@ See `references/pydantic.md` for model factory patterns.
 
 Walk the diff against the bar. For each violation, quote the line and propose the replacement. Lead with the rule number ("Rule 3: `dict[str, Any]` return — model as `UserRecord` (TypedDict)") so the author can map feedback back to the standard.
 
-For PR review, run the [per-callable review](../thermo-nuclear-code-quality-review/references/callable-review.md) on every added Python function or method. Apply Python naming, ownership, and typing rules to each entry. Reuse the per-callable results when the other review skills already ran the same checks.
+For PR review, run the [per-callable review](../thermo-nuclear-code-quality-review/references/callable-review.md) on every added Python function or method. Add this check to the lower-model review loop: keep every doctrine, docstring, and comment direct. Cut unnecessary implementation details and errata. Most agent-written comments do more harm than good for future agents. Cut them ruthlessly, keeping only the minimum needed to explain critical code. If an external constraint forces a pattern departure, document it in one line: `pattern departure: blocked by external factor <specific constraint>`. Fix other departures. Apply Python naming, ownership, and typing rules to each entry. Reuse the per-callable results when the other review skills already ran the same checks.
 
 ## Reference files (load on demand)
 
