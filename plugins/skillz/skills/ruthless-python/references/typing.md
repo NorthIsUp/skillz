@@ -117,6 +117,24 @@ def is_user_row(row: object) -> TypeIs[UserRow]:
 `TypeIs` (3.13+) narrows in both branches; `TypeGuard` only narrows
 the `True` branch. Prefer `TypeIs` when available.
 
+### Projects using `we-love-matchbox`
+
+Use `is_list_of` / `is_dict_of` for containers, `is_json_object` /
+`is_json_array` for decoded JSON and `ReFullmatch` / `ReSearch` for regex
+patterns. Otherwise use a typed guard in the project itself.
+
+```python
+from we_love.matchbox import ReFullmatch, is_list_of
+
+class Ticket:
+    key = ReFullmatch(r"(?P<team>[A-Z]+)-(?P<number>\d+)")
+
+match value:
+    case list() as ids if is_list_of(ids, int): ...   # ids: list[int]
+    case Ticket.key: team = Ticket.key["team"]  # str | None
+    case _: ...
+```
+
 ## What never to write
 
 - `Any` unless it is unambiguously the correct type (SKILL.md Rule 2), and

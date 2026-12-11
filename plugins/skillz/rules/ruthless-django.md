@@ -1,1 +1,0 @@
-../skills/ruthless-django/SKILL.md

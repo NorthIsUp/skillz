@@ -1,34 +1,15 @@
 ---
 name: rust-project
 version: 2.0.0
-description: |
-  Start a new Rust project from NorthIsUp/template-rust (gh repo create
-  --template), then add what a binary needs on top: multi-platform
-  release builds with SHA256 checksums and CHANGELOG-driven release
-  notes. Use when: "new rust project", "scaffold rust", "create rust
-  repo", "rust CI/CD", "release rust binaries".
+description: When setting up Rust binary releases, checksums or release notes.
 ---
 
-# Rust Project
+# Rust binary releases
 
-New Rust projects start from the template; this skill only adds what the template leaves out.
-
-```sh
-gh repo create <owner>/<name> --template NorthIsUp/template-rust --public --clone   # or --private
-```
-
-Then set `name` and `repository` in `Cargo.toml` and run `mise install` (the `new-project` skill has the full flow).
-
-## What the template already sets up
-
-Don't rebuild any of this by hand:
-
-- `mise.toml`: stable Rust with clippy and rustfmt, hk, pkl, and tasks (`test`, `clippy`, `fmt`, `lint`, `bump-{patch,minor,major}` via `cargo set-version`, which needs `cargo install cargo-edit` once).
-- `Cargo.toml`: edition 2024, `unsafe_code = "forbid"`, clippy pedantic + nursery with `unwrap_used` / `expect_used` warned, and a release profile (`lto = "thin"`, `codegen-units = 1`, `strip = "symbols"`).
-- `hk.pkl`: rustfmt + clippy on commit, `cargo test` on push.
-- `.github/workflows/ci.yml`: fmt, clippy and tests on every push and PR. On `main`, a version bump in `Cargo.toml` tags `v<version>`, publishes to crates.io (`CARGO_REGISTRY_TOKEN` secret; skipped with a warning if unset) and creates a GitHub release.
-
-It's a library crate (`src/lib.rs`). For a binary, add `src/main.rs`.
+For scaffolding and package renaming, use [new-project](../new-project/SKILL.md).
+Start here once a Rust project has a binary target. Check the existing CI
+and release jobs before adding artifacts or release notes. The examples
+extend `NorthIsUp/template-rust`; keep existing publishing and tag creation.
 
 ## Release binaries (add-on)
 

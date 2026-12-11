@@ -1,25 +1,13 @@
 ---
 name: auto-mode-rules
-description: |
-  Operating rules for auto-mode sessions. Loads the user's standing
-  instructions for autonomous work: how to follow up on PRs (watch CI →
-  address comments → rebase → merge), pre-push hygiene (test locally,
-  run hk / pre-commit), continuing on plans / logical follow-ups,
-  cleanup after main work, taking a step back after a ship, unblocking
-  forward motion, recording compromises in TODO.md, and consulting
-  TODO.md for adjacent cleanup.
-
-  Use whenever auto mode is active — including when an `Auto mode still
-  active` system reminder appears, when the user invokes /auto, or when
-  the user gives instructions like "decide and act", "keep going",
-  "max work before checking in", or similar autonomy signals.
-
-  Re-invoke at the start of any new turn where auto mode is still active
-  if more than ~10 turns have passed since the last invocation, so the
-  rules stay loaded in working context.
+description: When auto mode is active or the user invokes /auto.
 ---
 
 # Auto Mode Rules
+
+Use only while auto mode is active or explicitly invoked with `/auto`.
+An “Auto mode still active” reminder continues that mode. Refresh these
+instructions after about ten turns if it is still active.
 
 These are the user's standing instructions for autonomous work. They override Claude's default conservative defaults in auto mode. They do **not** override explicit user instructions in the current conversation.
 

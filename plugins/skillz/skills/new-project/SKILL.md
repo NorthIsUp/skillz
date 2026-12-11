@@ -1,14 +1,7 @@
 ---
 name: new-project
 version: 0.1.0
-description: |
-  Scaffold a new Python, Rust or Apple (iOS/macOS) project from Adam's
-  GitHub template repos. Uses gh repo create --template to start from a
-  fully-configured template (mise + hk + ruff/pyright/pytest,
-  clippy/rustfmt, or XcodeGen/SwiftPM/swift format + release CI that
-  publishes to PyPI, crates.io or TestFlight).
-  Use when asked to "create a new project", "scaffold a repo", "start a new
-  python/rust/iOS/Mac project", "new app", "new repo", or "bootstrap a project".
+description: When asked to scaffold a Python, Rust or Apple repository from a template.
 triggers:
   - new python project
   - new rust project
@@ -21,8 +14,10 @@ triggers:
 
 # new-project
 
-When the user wants to start a new Python, Rust or Apple project/repo, use Adam's
-existing GitHub template repos rather than hand-rolling config files.
+Use these templates for new repositories only. Respect an explicit stack
+or template first. For Python choices still open after selecting the scaffold,
+consult [ruthless-project-defaults](../ruthless-project-defaults/SKILL.md).
+For example, an explicit Django request uses its own scaffold and ORM.
 
 ## Templates
 
@@ -47,8 +42,8 @@ Bump versions with `mise run bump-{patch,minor,major}` — then commit and push.
 ## How to scaffold
 
 1. Confirm the language and the new repo name with the user.
-2. Pick the owner: default to `NorthIsUp` for personal projects; ask if it's
-   a Clara project (could be `clara-health` or similar org).
+2. Pick the owner: default to `NorthIsUp` for personal projects; confirm the
+   organization for team projects.
 3. Run:
 
    ```sh
@@ -68,9 +63,7 @@ Bump versions with `mise run bump-{patch,minor,major}` — then commit and push.
      build). `ruthless-appstore` covers each step; `ruthless-swift` covers the code.
 5. Update README title/description.
 6. Run `mise install && mise run sync` (Python) or `mise install` (Rust).
-7. For Python publishing: remind the user to configure PyPI trusted
-   publishing (Owner: `<owner>`, Repo: `<name>`, Workflow: `ci.yml`,
-   Environment: `pypi`).
+7. For Python publishing, follow [ruthless-pypi](../ruthless-pypi/SKILL.md).
 8. For Rust publishing: remind the user to add `CARGO_REGISTRY_TOKEN` as
    a repo secret.
 

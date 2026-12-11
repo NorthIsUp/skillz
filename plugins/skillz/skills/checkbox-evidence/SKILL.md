@@ -1,6 +1,6 @@
 ---
 name: checkbox-evidence
-description: Ticking a checkbox — PR checklists, task lists, acceptance criteria — every [x] must be empirically verified
+description: Before marking a checklist item complete.
 alwaysApply: true
 ---
 

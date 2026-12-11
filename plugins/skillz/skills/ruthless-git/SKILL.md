@@ -1,13 +1,6 @@
 ---
 name: ruthless-git
-description: |
-  Standing rules for git hooks when several tools want the same hook
-  (hk, git-lfs, the repo's own scripts): one dispatcher per hook, a
-  numbered provider slot each, installed by a mise task. Use whenever
-  installing or editing git hooks, adding git-lfs or hk to a repo, writing
-  a post-checkout / pre-push / prepare-commit-msg hook, or debugging "my
-  hook never runs". Also fires for "git lfs pre-push didn't run", "hk
-  install refuses", and "bootstrap new worktrees".
+description: When installing or debugging Git hooks shared by multiple tools.
 paths:
   - "**/mise-tasks/git/**"
   - "**/.git/hooks/**"
@@ -24,11 +17,6 @@ is a dispatcher per hook with a slot per provider. `references/hooks-install`
 is the template mise task. Worktrees are `skillz:worktree-from-origin-main`.
 Bypassing a hook is `skillz:never-no-verify`. Dependent PRs are
 `skillz:ruthless-stacks`.
-
-## Phrasing
-
-- **A branch built on another PR is _stacked_ on it.** Write "stacked on #123", never "based on #123". "Based on" can mean the base branch or that the code was derived from it. Stacked branches are managed with `gh stack`: `init` (or `init --adopt b1 b2`), `add`, `submit`, `sync`. Don't hand-rebase a chain.
-- **"Based on" is reserved for the start ref of a worktree or branch:** "cut from `origin/main`" (`skillz:worktree-from-origin-main`).
 
 ## The bar
 
@@ -90,13 +78,7 @@ Bypassing a hook is `skillz:never-no-verify`. Dependent PRs are
 | post-checkout hook that runs `pnpm install` / `uv sync`               | Warn with the resync command, exit 0                      |
 | Commit-msg hook that invents or rewrites a ticket id                  | Derive from the branch only; skip merge/squash/amend      |
 | `core.hooksPath` pointing at a committed dir with one script per hook | The dispatcher layout (providers can still drop slots)    |
-| "based on #123" for a dependent PR                                    | "stacked on #123", managed with `gh stack`                |
-| Hand-rebasing a chain of dependent branches                           | `gh stack sync`                                           |
 
 ## Reviewing git hooks (PRs, diffs)
 
 Walk the diff against the bar. For each violation, quote the line and give the replacement. Lead with the rule number ("Rule 6: the dispatcher pipes stdin into the first provider only, buffer it and replay it") so the author can map the feedback back to the standard.
-
-## Review workflow
-
-For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

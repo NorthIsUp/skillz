@@ -1,9 +1,12 @@
 ---
 name: review-loop
-description: Apply a checklist to every item in a defined scope using lightweight reviewers. Use for exhaustive per-function, per-file, per-task, or per-record checks.
+description: When asked to apply the same checklist to every item in a scope.
 ---
 
 # Review Loop
+
+Use this for repeated checklist passes, not for answering an existing PR
+review. For the latter use [respond-to-review](../respond-to-review/SKILL.md).
 
 1. Establish the scope and checklist from the request and applicable skills. Build an inventory with stable identifiers, such as a path and qualified symbol name. Reuse existing evidence for matching items and checks at the same revision.
 2. Select an available lightweight model from the parent agent's provider. Check the runtime's supported model choices and explicitly set the model in the delegation call. Use another provider only when the user requests or authorizes it. If the runtime cannot select a lightweight model, report that the lightweight pass is unavailable. Inheriting a general-purpose or premium default does not satisfy this step. Record the provider and effective model when known, and report any mismatch or missing delegated coverage.

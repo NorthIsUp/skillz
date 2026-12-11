@@ -1,16 +1,6 @@
 ---
 name: merge-with-pulumi-watch
-description: |
-  Merge a Pulumi-touching PR and watch its pulumi-up rollout end-to-end.
-  Spawns a background subagent that polls the GitHub Actions
-  `pulumi-up.yml` workflow, surfaces failures with logs, confirms exports
-  showed up in ESC, and reports back. Frees the main agent to continue
-  other work in parallel.
-  Use when: merging an infra PR that triggers `pulumi up` (changes under
-  `infra/platform/`, `infra/core/`, `cloud_sql.py`, `__main__.py`), or
-  any PR where you want CI to be observed end-to-end without blocking
-  on it. Triggers: "merge and watch pulumi", "land this PR (pulumi)",
-  "merge with pulumi watch".
+description: When merging a PR and following its Pulumi rollout.
 triggers:
   - merge and watch pulumi
   - land pulumi PR
@@ -23,13 +13,15 @@ allowed-tools:
 
 # merge-with-pulumi-watch
 
-Land a PR that runs `pulumi-up` on merge and have a subagent watch the
-deployment so the main session doesn't block.
+Use only for an authorized merge with a confirmed post-merge Pulumi workflow.
+For pre-merge PR checks use [watch-ci](../watch-ci/SKILL.md). Take the repo,
+branch, workflow and environment from project configuration; the names below
+are examples. Follow the project's merge policy and delegation permissions.
 
 ## When to use
 
-- A PR merging to `main` that touches `infra/**` (Pulumi code) — its
-  merge triggers the `pulumi-up.yml` GitHub Actions workflow.
+- The merge triggers a Pulumi deployment, for example `pulumi-up.yml` on
+  changes to `infra/**` on `main`.
 - You want the main agent to continue other work while pulumi runs
   (typically 3–10 minutes).
 
@@ -46,7 +38,7 @@ mergeStateStatus`. State must be `CLEAN` or `UNSTABLE` (UNSTABLE is
    NEUTRAL/SonarCloud).
 
 2. **Merge.** `gh pr merge <num> --squash --delete-branch`. Capture
-   merge timestamp.
+   merge timestamp and commit SHA.
 
 3. **Spawn subagent (background).** Use the Agent tool with
    `run_in_background: true` and a self-contained prompt covering:
@@ -70,22 +62,21 @@ status,conclusion,databaseId,createdAt`).
 
 ```text
 You are watching the pulumi-up GitHub Actions run that fires after
-PR #<NUM> merges to main of teamclara/infrastructure.
+PR #<NUM> merges to <BRANCH> of <OWNER>/<REPO> at <MERGE_SHA>.
 
 Steps:
 1. Find the most recent pulumi-up.yml run created after <MERGE_TS> via
    `gh run list --workflow=pulumi-up.yml --limit 5 --json
-   status,conclusion,databaseId,createdAt,headSha`. Match by SHA if
-   the merge SHA is known.
+   status,conclusion,databaseId,createdAt,headSha`. Match the merge SHA;
+   don't assume the most recent run belongs to this PR.
 2. Poll until `status == completed`. Sleep 30s between checks. Cap at
    30 minutes; bail with a timeout report if exceeded.
 3. On success:
    - Run `gh run view <id> --log` and extract the Pulumi summary
      (lines mentioning `+ <resource>`, `~ <resource>`, exports, total
      duration). Quote the summary block.
-   - If the PR description mentions new ESC env vars or stack
-     exports, verify those resolve via `pulumi env get
-     teamclara/platform/clara <path>`. Report which are live.
+   - Check expected exports in the configured environment. Report
+     presence only; never print secret values.
 4. On failure:
    - `gh run view <id> --log-failed | head -200` to capture the
      actual error.

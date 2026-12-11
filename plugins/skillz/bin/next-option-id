@@ -2,7 +2,7 @@
 # Tell the model which option-group prefix to use next, derived from the
 # transcript rather than from memory — a model can't reliably recall which
 # letters it already spent 200 turns ago, and a reused prefix silently breaks
-# the one guarantee unique-option-numbering makes.
+# the one guarantee the option IDs in visual-formatting make.
 #
 # Only IDs written in the shapes the rule mandates count (**C1**, "| C1", "- C1",
 # "(C1)"). Over-counting is harmless — it burns a letter — while under-counting
@@ -48,5 +48,5 @@ reverse "$transcript" | jq -Rrn '
       if .done then .next, break $out else empty end)
   | [ recurse(if . > 0 then (. - 1) / 26 | floor else empty end) | select(. > 0) | (. - 1) % 26 + 65 ]
   | reverse | implode as $p
-  | "Next option-group prefix: \($p). Any options, choices, or examples you present this turn are \($p)1, \($p)2, … (see unique-option-numbering)."
+  | "Next option-group prefix: \($p). Any options, choices, or examples you present this turn are \($p)1, \($p)2, … (see visual-formatting)."
 ' 2>/dev/null

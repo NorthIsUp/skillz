@@ -1,14 +1,6 @@
 ---
 name: ruthless-appstore
-description: |
-  Standing rules for shipping Apple apps: code signing, provisioning
-  profiles, TestFlight, App Store Connect API automation, CI uploads, and
-  macOS notarization. Use whenever touching an Xcode or XcodeGen project's
-  signing settings, ExportOptions.plist, a TestFlight or App Store
-  workflow, ASC API keys, certificates, 1Password signing items, or
-  GitHub signing secrets. Also fires for "ship to TestFlight", "set up
-  signing", "upload a build", "notarize", "why is the ASC icon grey",
-  "make a profile", and "new iOS/Mac app" (start from template-apple).
+description: When configuring Apple signing, notarization, TestFlight or App Store releases.
 paths:
   - "**/project.yml"
   - "**/*.pbxproj"
@@ -93,7 +85,3 @@ New app: the template's `SETUP.md`. Adding TestFlight to an app that predates th
 - `references/ci.md` — runner, cache measurements (and the DerivedData disagreement), sharded tests, Linux Transporter.
 - `references/credentials.md` — file layout, the 1Password item, the auto-mode hand-off, setup order for an app that predates the template.
 - `references/macos.md` — Mac App Store without Xcode, Developer ID and notarization, Sparkle auto-update.
-
-## Review workflow
-
-For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

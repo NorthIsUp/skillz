@@ -1,11 +1,13 @@
 ---
 name: visual-formatting
-description: Shaping a reply, status report, or completion summary to be scannable
+description: When formatting replies, progress updates or summaries.
 ---
 
 # Visual formatting for scannability
 
-Make replies scannable, not longer. Structure, not verbosity.
+Make replies scannable, not longer. Use [i-have-adhd](../i-have-adhd/SKILL.md)
+for what the reader needs next and [ruthless-comments](../ruthless-comments/SKILL.md)
+for prose. This skill owns layout and option IDs.
 
 - **Emoji as anchors** — pick an emoji per recurring concept and reuse the
   _same_ one all session (e.g. ✅ done, ⚠️ caveat, 🔍 investigating, 📦
@@ -164,6 +166,18 @@ titles the block; rules split phases.
 ╚════════════════════════════════════════════════════════
 ```
 
+## Option IDs
+
+Label every choice the reader can pick or refer back to, including examples,
+table rows and prose forks. Use the hook's next free prefix for each new
+group: `A1 A2`, then `B1 B2`, through `Z`, `AA`, `AB`, etc. Without the
+hook, continue from the conversation. Nest sub-options as `AA1.1`, `AA1.2`.
+Keep IDs stable across turns. Append new IDs; never rename or reuse old ones.
+
+Put the ID first on its line or in the first table column, or in parentheses
+after an inline choice. Mark the recommendation and put it first. Use IDs as
+reply tokens: `say **C1** or **C2**`, not a word the reader has to retype.
+
 ## Important question block
 
 When the reply is blocked on an answer, the question can't be a sentence buried
@@ -181,7 +195,7 @@ question, options as short labeled lines.
 ```
 
 One question per block, at most one block per message, placed last so it's the
-final thing read. Options carry globally-unique IDs (`unique-option-numbering`).
+final thing read. Use the option IDs above.
 No block when you can pick a sensible default and say what you picked.
 
 When the `mcp__skillz__ask` tool is available, call it with the same question
@@ -232,7 +246,7 @@ Still open:
 say **MI1** or **MI2**, and **MG4** or **MG5**
 ```
 
-Repeat the list, keeping the same IDs (`unique-option-numbering`). Don't
+Repeat the list, keeping the same IDs. Don't
 point back to it, even when it's only one message up.
 
 ### Recaps of older picks carry their own context

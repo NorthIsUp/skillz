@@ -1,13 +1,6 @@
 ---
 name: ruthless-swift
-description: |
-  Standing rules for Swift 6 code: strict concurrency, SwiftUI, Swift
-  Testing, SwiftPM packages and XcodeGen projects. Use whenever writing,
-  editing or reviewing a `.swift` file, a `Package.swift` or a
-  `project.yml`. Also fires for "fix this Swift 6 error", "main
-  actor-isolated", "Sendable", "make the Swift tests parallel", "golden
-  test", "SwiftUI paging scroll", "pixel art scaling", and "new iOS/Mac
-  app" (start from template-apple).
+description: When writing or reviewing Swift, SwiftUI, SwiftPM or XcodeGen projects.
 paths:
   - "**/*.swift"
   - "**/Package.swift"
@@ -82,7 +75,3 @@ Walk the diff against the bar. For each violation, quote the line and propose th
 - `references/concurrency.md` — isolation choices, the Swift 6 errors PixKidz hit and their fixes, the `CADisplayLink` weak proxy.
 - `references/testing.md` — Swift Testing, sharding, golden images, architecture tests, timing budgets, UI tests and simulators on Xcode 27.
 - `references/swiftui.md` — pixel-art scaling, fits-or-scroll, paging scroll views and committing on settle, safe areas.
-
-## Review workflow
-
-For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

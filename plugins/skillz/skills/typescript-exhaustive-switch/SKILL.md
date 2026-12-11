@@ -1,7 +1,11 @@
 ---
 name: typescript-exhaustive-switch
-description: Writing a TypeScript switch over a discriminated union or enum
-alwaysApply: true
+description: When switching on a TypeScript union or enum.
+paths:
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.mts"
+  - "**/*.cts"
 ---
 
 # Exhaustive TypeScript switches

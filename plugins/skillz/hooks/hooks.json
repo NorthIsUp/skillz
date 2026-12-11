@@ -5,6 +5,10 @@
         "hooks": [
           {
             "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/context/skill-precedence.md\""
+          },
+          {
+            "type": "command",
             "command": "[ \"$(uname)\" != Darwin ] || [ \"${CLAUDE_CODE_ENTRYPOINT:-}\" = t3-code ] || cat \"${CLAUDE_PLUGIN_ROOT}/context/copy-links.md\""
           },
           {

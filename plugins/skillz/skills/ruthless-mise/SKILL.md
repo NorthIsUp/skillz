@@ -1,13 +1,6 @@
 ---
 name: ruthless-mise
-description: |
-  Standing rules for mise: installing tools, task files, env vars and
-  secrets, profiles and per-worktree overrides. Use whenever adding a
-  tool, writing or editing a mise task or `mise.toml`, wiring a secret or
-  env var into a script, running a repo's build/test/lint commands, or
-  debugging "works locally, fails in CI". Also fires for "install X",
-  "add a task", "make this a script", "where does this env var come from",
-  and "pin the version".
+description: When configuring mise tools, profiles, environments or tasks.
 paths:
   - "**/mise.toml"
   - "**/mise.*.toml"
@@ -21,9 +14,8 @@ paths:
 The standing bar for mise in every repo. mise is the tool installer, the
 task runner and the env/secret manager, one place for all three, so a
 command behaves the same in Adam's shell, an agent's `mise run`, and CI.
-The rules come from Clara_V1, homelab-gitops, free-return, tty7, PixKidz and
-Flying Colors. Task args have their own skill: `skillz:mise-task-args`. hk,
-the lint gate mise installs, is `skillz:ruthless-hk`.
+Use [mise-task-args](../mise-task-args/SKILL.md) for task arguments and
+[ruthless-hk](../ruthless-hk/SKILL.md) for the lint gate.
 
 ## The bar
 
@@ -63,7 +55,3 @@ the lint gate mise installs, is `skillz:ruthless-hk`.
 Walk the diff against the bar. For each violation, quote the line and give the replacement. Lead with the rule number ("Rule 3: `[tasks.build]` in mise.toml, move it to `mise-tasks/build`") so the author can map the feedback back to the standard.
 
 `NorthIsUp/template-python` and `template-rust` still define tasks as `[tasks.*]` tables, which breaks Rule 3. When a repo starts from one, move the tasks into `mise-tasks/`.
-
-## Review workflow
-
-For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

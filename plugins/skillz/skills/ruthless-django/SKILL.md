@@ -1,15 +1,13 @@
 ---
 name: ruthless-django
-description: Django architecture — fat models and managers, thin handlers, layered validation, django-ninja schemas, ORM query discipline
-paths:
-  - "**/*.py"
+description: When designing, writing or reviewing Django models, queries, views or validation.
 ---
 
 # Ruthless Django
 
-Django-ninja is the API layer. Not DRF — no `ModelSerializer`, no
-`APIView`, no `ViewSet`. Ninja schemas are pydantic models, so the
-`ruthless-python` skill's typing bar applies to them unchanged.
+Apply [ruthless-python](../ruthless-python/SKILL.md) to the Python code.
+Keep the project's API framework and serializers. For Django Ninja projects
+only, see [schemas and routes](references/ninja.md).
 
 ## Layout
 
@@ -18,7 +16,7 @@ project/
   config/settings/{base,local,production}.py, urls.py, asgi.py
   apps/orders/
     models/{__init__,order,line_item}.py   # each model + its QuerySet/Manager together
-    api.py                                  # ninja Router
+    api.py                                  # domain routes
     schemas.py
     services.py                             # cross-model orchestration; often absent
     tests/
@@ -42,7 +40,7 @@ the chaining removed.
 Route handlers stay thin — a handler that does more than call one of the
 three and return its result has business logic in the wrong file.
 
-**Keep views with the domain they expose.** HTTP views and Ninja routers
+**Keep views with the domain they expose.** HTTP views and routers
 belong in the app that owns the models and behavior they expose. API
 version packages compose routers, authentication, and transport
 configuration; a URL prefix does not determine domain ownership. Follow
@@ -116,9 +114,6 @@ class Order(models.Model):
     @cached_property
     def total(self) -> Decimal: ...
 
-    @asyncstdlib.cached_property
-    async def customer_standing(self) -> Standing: ...
-
     def can_cancel(self, by: User) -> bool: ...
     async def cancel(self, *, by: User, reason: str) -> None: ...
 ```
@@ -135,19 +130,16 @@ and an external service, and putting it on `OrderManager` picks an owner
 by accident. That's `services.py`. The tell: the method's body names a
 model the manager doesn't manage.
 
-**Async-first.** Anything touching the database is `async def` — `aget`,
+**In async paths**, use the native ORM methods — `aget`,
 `acreate`, `asave`, `adelete`, `aupdate_or_create`, `async for` over a
 queryset, `sync_to_async` only at a boundary you can name in a comment.
-Sync model methods are for pure computation over already-loaded fields.
+Keep synchronous ORM calls in synchronous paths. In async paths, avoid
+implicit queries when accessing fields and relations.
 
-**Cache liberally.** A model instance lives for one request and dies, so
-per-instance caching is free correctness-wise — no invalidation problem
-exists when the cache outlives nothing. `functools.cached_property` for
-computed values, `asyncstdlib.functools.cached_property` for the async
-ones. Reach for them by default, not as an optimization. The one place to
-stop and think: an instance deliberately held across an
-`await`-and-mutate cycle, or a long-lived object in a management command
-or worker loop — there, cache what the DB can't change under you.
+**Cache stable computations.** Use `functools.cached_property` for repeated
+computations over stable fields. For async computations in projects using
+`asyncstdlib`, use its async `cached_property`. Account for invalidation if
+fields can change or instances outlive a request.
 
 **Row rules come in twins: a queryset method and an instance predicate.**
 When a rule decides which rows qualify (released, signed, visible to
@@ -233,7 +225,8 @@ class Course(models.Model):
    that runs layer 2.
 
 Schema validators are a fourth, outermost layer, and they belong to the
-wire contract, not the domain — see below.
+wire contract, not the domain. Reuse existing compatible response schemas
+and explicitly allowlist exposed fields.
 
 ## ORM
 
@@ -248,66 +241,8 @@ Product.objects.bulk_update(products, ["price", "stock"], batch_size=1000)
 ```
 
 Every list endpoint is paginated and has its query count asserted in a
-test — `django-debug-toolbar` locally, `assertNumQueries` in CI. An N+1
+test with `assertNumQueries`. An N+1
 that no test pins comes back.
-
-## Schemas and routes
-
-There is no serializer layer. `ninja.Schema` subclasses
-`pydantic.BaseModel`, so serialization is pydantic and every pydantic
-tool is available and expected: `Field` constraints, `field_validator` /
-`model_validator`, `model_config`, discriminated unions, `Annotated`
-types, nested models. Anything you would have written as a DRF
-`SerializerMethodField`, `to_representation`, or a `validate_<field>`
-hook has a pydantic form — use it.
-
-```python
-class OrderItemOut(ModelSchema):
-    class Meta:
-        model = OrderItem
-        fields = ["id", "price", "quantity"]
-
-class OrderOut(ModelSchema):
-    customer_name: str
-    items: list[OrderItemOut]
-    total: Decimal
-
-    class Meta:
-        model = Order
-        fields = ["id", "created_at"]
-
-class OrderIn(Schema):
-    start_date: date
-    end_date: date
-
-    @model_validator(mode="after")
-    def dates_ordered(self) -> Self:
-        if self.start_date >= self.end_date:
-            raise ValueError("end_date must be after start_date")
-        return self
-
-@router.get("/orders", response=list[OrderOut])
-@paginate
-def list_orders(request) -> QuerySet[Order]:
-    return selectors.orders_for(request.user)
-```
-
-Derive from the model with `ModelSchema` rather than restating fields;
-hand-written `Schema` is for input shapes the model doesn't have.
-Computed values (`total` above) resolve from a model property or an
-annotated queryset — never a per-row loop in serialization.
-
-**Reuse canonical schemas in Ninja.** Before adding an API response
-schema, look for an existing domain schema or database-view model. Return
-an existing compatible schema directly; otherwise derive a `ModelSchema`
-with an explicit field allowlist. Declare only additional or transformed
-fields. Do not introduce a version-specific `schemas.py` that restates
-the domain's fields, types, or normalization rules. A separate transport
-schema needs a concrete contract difference.
-
-A schema is the wire contract, nothing more. Business rules ride on the
-model or the service; validators enforce shape (ranges, formats, field
-interdependence), not policy that needs a database read.
 
 ## Cache and queue payloads
 
@@ -345,36 +280,32 @@ signal is untraceable at 3am.
 
 ## Reject on sight
 
-| Smell                                             | Replace with                                           |
-| ------------------------------------------------- | ------------------------------------------------------ |
-| Domain views placed in a generic API app          | Router in the owning domain; central API composes it   |
-| Implementation moved, tests left behind           | Code, tests, fixtures, and discovery moved together    |
-| Ninja schema repeating an existing domain schema  | Reuse the schema directly                              |
-| Response fields copied from a database-view model | Allowlisted `ModelSchema` plus explicit additions      |
-| Logic in a view, handler, or schema               | A model method, manager method, or service             |
-| `def f(order_id, ...)` in a service module        | `Order.objects.f(...)` or an `Order` method            |
-| Manager method touching a model it doesn't own    | A service                                              |
-| The same `.filter(...)` at two call sites         | A queryset method on the manager                       |
-| Business logic in `save()`                        | A service — bulk paths skip `save()` entirely          |
-| Validation only in `clean()`                      | A `CheckConstraint` too, if the DB can express it      |
-| `.save()` in a service with no `full_clean()`     | `obj.full_clean()` first — it's what runs `clean()`    |
-| Sync `.get()` / `.save()` in a request path       | `await obj.arefresh_from_db()`, `aget`, `asave`        |
-| `sync_to_async` with no comment justifying it     | The `a`-prefixed ORM method                            |
-| Recomputing a derived value twice per instance    | `cached_property` (or the asyncstdlib one)             |
-| `Model.objects.all()` in a list route             | A paginated selector                                   |
-| Missing `select_related` / `prefetch_related`     | The right one, plus `assertNumQueries`                 |
-| Signal for same-app logic                         | Direct service call                                    |
-| `NewType`/`RootModel`/"ticket" wrapping a model   | A `cached_property` predicate on the model             |
-| Queryset rule with no instance twin (or reverse)  | Both, same name; the queryset primes the property      |
-| `def get_x(key) -> Model` fetch-filter-404 helper | A queryset method; map `DoesNotExist` at the API layer |
-| Secret in `settings.py`                           | Environment variable read in `settings/base.py`        |
-| `cache.set(key, model_instance)`                  | A versioned pydantic schema, `.model_dump_json()`      |
-| Pickled blob in a `BinaryField`                   | A `JSONField` holding a versioned schema               |
-| Model instance as a Celery task argument          | Its pk; refetch in the task                            |
-| Raw SQL with f-string interpolation               | Parameterized `.raw()` / `cursor.execute(sql, params)` |
-| DRF serializer or `ViewSet`                       | `ninja.Schema` / `ModelSchema` + a `Router`            |
-| `SerializerMethodField`, `to_representation`      | A pydantic computed field or model property            |
-| Hand-rolled dict building in a handler            | A `Schema` — it's a pydantic model, let it serialize   |
+| Smell                                              | Replace with                                           |
+| -------------------------------------------------- | ------------------------------------------------------ |
+| Domain views placed in a generic API app           | Router in the owning domain; central API composes it   |
+| Implementation moved, tests left behind            | Code, tests, fixtures, and discovery moved together    |
+| Logic in a view, handler, or schema                | A model method, manager method, or service             |
+| `def f(order_id, ...)` in a service module         | `Order.objects.f(...)` or an `Order` method            |
+| Manager method touching a model it doesn't own     | A service                                              |
+| The same `.filter(...)` at two call sites          | A queryset method on the manager                       |
+| Business logic in `save()`                         | A service — bulk paths skip `save()` entirely          |
+| Validation only in `clean()`                       | A `CheckConstraint` too, if the DB can express it      |
+| `.save()` in a service with no `full_clean()`      | `obj.full_clean()` first — it's what runs `clean()`    |
+| Sync `.get()` / `.save()` in an async request path | `await obj.arefresh_from_db()`, `aget`, `asave`        |
+| `sync_to_async` with no comment justifying it      | The `a`-prefixed ORM method                            |
+| Recomputing a derived value twice per instance     | Cache within the lifetime of the instance              |
+| `Model.objects.all()` in a list route              | A paginated selector                                   |
+| Missing `select_related` / `prefetch_related`      | The right one, plus `assertNumQueries`                 |
+| Signal for same-app logic                          | Direct service call                                    |
+| `NewType`/`RootModel`/"ticket" wrapping a model    | A `cached_property` predicate on the model             |
+| Queryset rule with no instance twin (or reverse)   | Both, same name; the queryset primes the property      |
+| `def get_x(key) -> Model` fetch-filter-404 helper  | A queryset method; map `DoesNotExist` at the API layer |
+| Secret in `settings.py`                            | Environment variable read in `settings/base.py`        |
+| `cache.set(key, model_instance)`                   | A versioned pydantic schema, `.model_dump_json()`      |
+| Pickled blob in a `BinaryField`                    | A `JSONField` holding a versioned schema               |
+| Model instance as a Celery task argument           | Its pk; refetch in the task                            |
+| Raw SQL with f-string interpolation                | Parameterized `.raw()` / `cursor.execute(sql, params)` |
+| Hand-rolled dict building in a handler             | The project’s schema or serializer                     |
 
 Migrations get read before merge — a migration is a production
 statement, not a generated artifact.
@@ -382,7 +313,3 @@ statement, not a generated artifact.
 ## Reviewing Django PRs
 
 For PR review, run the [per-callable review](../thermo-nuclear-code-quality-review/references/callable-review.md) on every added function or method in the Django diff. Apply Django model and manager ownership and verify app boundaries against callers and public APIs. Reuse the per-callable results when the other review skills already ran the same checks.
-
-## Review workflow
-
-For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

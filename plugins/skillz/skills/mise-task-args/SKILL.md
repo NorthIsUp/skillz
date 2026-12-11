@@ -1,6 +1,6 @@
 ---
 name: mise-task-args
-description: Adding or editing a mise task that takes args — use usage specs, never hand-parse argv
+description: When adding or changing mise task arguments.
 paths:
   - "**/mise.toml"
   - "**/.mise.toml"

@@ -1,8 +1,9 @@
 # Pydantic
 
 Depth on Rules 4 & 5 of `ruthless-python`. Read when designing a model,
-choosing between `BaseModel` and `dataclass`, writing a validator, or
-shaping a `pydantic-ai` agent.
+choosing between `BaseModel` and `dataclass`, or writing a validator.
+The settings, agent and ORM examples apply only to projects that use
+those integrations. Pydantic alone does not require any of them.
 
 ## BaseModel, RootModel, then dataclass
 
@@ -198,13 +199,11 @@ Conventions:
 - **Deps are a model**, not a `dict[str, Any]` and not loose kwargs.
 - **Tools return models**, not dicts. The LLM sees the JSON schema
   and uses it.
-- Run with `async with anyio.create_task_group()` if you're invoking
-  multiple agents concurrently — Rule 7 still applies.
+- Use the project's task group for concurrent agent calls (Rule 7).
 
 ## Tortoise ORM + pydantic (database models)
 
-For persistence, use Tortoise ORM. It's async-native (Rule 7), and its
-pydantic integration lets the ORM model be the single source of truth
+In Tortoise projects, the Pydantic integration lets the ORM model be the single source of truth
 for both the DB row _and_ the API/tool schema — no hand-written
 duplicate `BaseModel`s drifting from the table definition.
 
@@ -269,8 +268,8 @@ async def transfer(src_id: int, dst_id: int, amount: Money) -> None:
 `in_transaction()` is the only way to get atomicity. Don't lean on
 "it's all one request so it'll be fine" — it won't be.
 
-For concurrent reads across unrelated rows, combine with a task group
-(Rule 7):
+For concurrent reads across unrelated rows, use a task group (Rule 7).
+For example, in a project using AnyIO:
 
 ```python
 async with anyio.create_task_group() as tg:
@@ -278,7 +277,7 @@ async with anyio.create_task_group() as tg:
     tg.start_soon(lambda: User.get(id=b))
 ```
 
-— but for _related_ rows you're going to mutate, do them serially
+For _related_ rows you're going to mutate, do them serially
 inside a transaction. Tortoise's connection-per-task model means
 parallelism inside a transaction is a footgun.
 
