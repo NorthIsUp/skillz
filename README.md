@@ -34,7 +34,8 @@ common steps when both are installed.
 | Watch PR checks vs. a post-merge rollout             | `watch-ci` vs. `merge-with-pulumi-watch`.                                                    |
 
 Write one short trigger sentence in `description` (what the user says or
-what is happening). Keep the procedure in one `skills/<name>/SKILL.md` and
+what is happening). Move any instructions unique to an old description into
+the skill body. Keep the procedure in one `skills/<name>/SKILL.md` and
 link to optional examples. For a standing rule, link `rules/<name>.md` to that
 file. Use `paths` for file scopes and `alwaysApply: true` for mandatory
 session rules. Leave on-demand skills out of `rules/` entirely.

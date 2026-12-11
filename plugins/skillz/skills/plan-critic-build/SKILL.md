@@ -12,6 +12,9 @@ workflow executes it wave by wave with a fresh implementer and a fresh
 reviewer per task. Nothing here assumes a language, platform or toolchain;
 every command, path and lock comes in through the templates' `args`.
 
+Not for a single bounded change (use brainstorming directly), a one-PR
+review, or non-software plans.
+
 ## Gates come first
 
 - **Design gates.** Brainstorming runs sectioned design approvals. Each

@@ -20,11 +20,18 @@ Structured concurrency. Three guarantees you get for free:
 errors get hidden in the returned list, tasks outlive failures, and
 cancellation is on you.
 
-## Match the runtime
+## Which library
 
-Use the project's concurrency primitives. The asyncio examples assume
-Python 3.11 or newer. Use examples for AnyIO, `asyncstdlib` or HTTPX only
-where those libraries are already in use. Don't add packages to copy a recipe.
+Skip libraries the project doesn't use. Stop at the first remaining rung
+that covers the job (Rule 7):
+
+1. Native — `asyncio.TaskGroup`, `ExceptionGroup` / `except*`, `asyncio.timeout`.
+2. `asyncstdlib as a` — async `itertools` / `functools` / builtins.
+3. `anyio` — memory streams, `to_thread` / `from_thread`, cancel scopes, `anyio.Path`, trio support.
+4. Remaining `asyncio` primitives — `Queue`, `Semaphore`, `Event`.
+
+The examples below use the highest rung that does the job; the `anyio`
+ones are there because the stdlib has no equivalent, not by preference.
 
 ## The canonical pattern
 
@@ -64,8 +71,9 @@ with contextlib.suppress(TimeoutError):  # the "move on" form
 ```
 
 Cancellation propagates _into_ task groups: a timeout around a task
-group cancels every child when it fires. In AnyIO projects, cancel scopes
-also support shielding and deadlines that change mid-flight.
+group cancels every child when it fires. Reach for `anyio`'s cancel
+scopes only when you need a shielded scope or a deadline you reset
+mid-flight.
 
 When writing code that _handles_ cancellation:
 
@@ -81,7 +89,7 @@ except BaseException:
 Use `BaseException` (not `Exception`) so `CancelledError` is caught
 for cleanup, then re-raised. Never `except CancelledError: pass`.
 
-## Async iteration with `asyncstdlib`
+## Async iteration: prefer `asyncstdlib`
 
 ```python
 import asyncstdlib as a
@@ -154,26 +162,27 @@ cleanly. No sentinel values, no None-checks.
 
 You may reach past `TaskGroup` if (and only if):
 
-- **CPU-bound work**: use a worker or process pool. Document why the work
-  can't run on the event loop.
+- **CPU-bound work**: use `anyio.to_thread.run_sync` or a process
+  pool. Document why the work can't be async (it's truly CPU-bound).
 - **Fire-and-forget background work that outlives the request**: a
   long-lived task group on a service-level object (e.g., the app),
   _not_ a loose `create_task`.
-- **Sync API surface**: use one explicit bridge, such as `anyio.from_thread.run`
-  from an AnyIO worker thread.
+- **Sync API surface**: `anyio.from_thread.run` to call async from
+  sync code. Limit the surface; don't sprinkle this everywhere.
 
 If you write `asyncio.create_task` directly, add a comment on the
 line above explaining why a task group doesn't fit.
 
 ## Common bugs
 
-- **Forgetting `await`.** If the project uses Pyright, configure
+- **Forgetting `await`.** Pyright catches most; configure
   `reportUnusedCoroutine = "error"`.
 - **`time.sleep` in async code.** Blocks the loop. Use
   `await asyncio.sleep(...)`.
-- **Sync HTTP in async code.** Use the project's async client.
+- **`requests` / sync HTTP in async code.** Blocks the loop. Use
+  `httpx.AsyncClient`.
 - **Sync file I/O in async code.** `open()`, `Path.read_text()`,
-  `glob`, `os.stat` all block. Use an async path API or offload the call.
+  `glob`, `os.stat` all block. Use `anyio.Path`.
 - **`gather(..., return_exceptions=True)` "to be safe".** This
   silences errors. Use a task group; if you genuinely want
   per-task results-or-errors, model it explicitly with

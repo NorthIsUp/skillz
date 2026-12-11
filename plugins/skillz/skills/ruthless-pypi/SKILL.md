@@ -122,3 +122,7 @@ when token-based CI is explicitly chosen instead of Trusted Publishing.
 
 Adapted from `we-love/mise.toml`'s package publishing tasks and
 `we-love/AGENTS.md`'s token-authentication and release-verification rules.
+
+## Review workflow
+
+For a review, apply this skill through the [parallel review and synthesis workflow](../thermo-nuclear-code-quality-review/references/review-axes.md). Share mechanical evidence with other review passes and re-examine intersecting findings together.

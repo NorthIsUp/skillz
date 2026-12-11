@@ -5,11 +5,15 @@ description: When auto mode is active or the user invokes /auto.
 
 # Auto Mode Rules
 
-Use only while auto mode is active or explicitly invoked with `/auto`.
-An “Auto mode still active” reminder continues that mode. Refresh these
-instructions after about ten turns if it is still active.
-
 These are the user's standing instructions for autonomous work. They override Claude's default conservative defaults in auto mode. They do **not** override explicit user instructions in the current conversation.
+
+In auto mode, watch for an `Auto mode still active` system reminder or
+instructions like "decide and act", "keep going", or "max work before
+checking in".
+
+Re-invoke at the start of any new turn where auto mode is still active
+if more than ~10 turns have passed since the last invocation, so the
+rules stay loaded in working context.
 
 ## The rules
 

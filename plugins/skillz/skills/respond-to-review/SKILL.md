@@ -6,31 +6,36 @@ description: When responding to PR feedback, review summaries or CI annotations.
 # Respond to PR Review
 
 Process every unresolved comment, suggestion, review summary, top-level
-comment, and CI annotation on the current PR. Use the project's local
-instructions for additional checks, bot deduplication, tools and permissions.
-If those instructions call this shared workflow, don't dispatch back to the
-local skill. Use an available equivalent when a named tool is missing. If a
-source or action is unavailable, report the gap instead of claiming success.
+comment, and CI annotation on the current PR. Every item gets a reaction
+(when reactable) and a written reply. Threads get resolved when the work is
+done. `CHANGES_REQUESTED` reviews get dismissed only when fully addressed
+and dismissal is authorized.
+
+Use the project's local instructions for additional checks, bot deduplication,
+tools and permissions. If those instructions call this shared workflow, don't
+dispatch back to the local skill.
 
 ## Step 1: Identify the PR
 
-Use the supplied PR URL or resolve the number in the target repository.
-Otherwise use `gh pr view --json number,headRefName,headRefOid,baseRefName,url`
-for the current branch. Confirm the PR URL, base repository, head branch and
-SHA before acting. Set `repo` to the **base** `owner/name` from the PR URL,
-not the fork that supplies the branch. Use it for all PR and review calls.
-Stop if the target is ambiguous or no PR is open.
+If the user passed a PR number or URL as an argument, use it. Otherwise:
+
+```bash
+gh pr view --json number,headRefName,headRefOid,baseRefName,url 2>/dev/null
+```
+
+Stop with a clear message if no PR is open for this branch. Set `repo` to
+the **base** `owner/name` from the PR URL, not the fork supplying the branch.
 
 ## Step 2: Fetch every annotation
 
-Fetch all pages from four sources, using the PR number and current head SHA:
+There are four distinct sources. Fetch all pages in parallel:
 
-| Source             | Fetch                                                                                                   | Response                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `review_thread`    | Review threads with resolution state and thread IDs, e.g. `mcp__github_extensions__get_review_comments` | Reply in-thread; resolve verified fixes.        |
-| `review_body`      | `gh api --paginate "repos/$repo/pulls/{PR}/reviews"`                                                    | Reply on the PR, noting the reviewer and state. |
-| `issue_comment`    | `gh api --paginate "repos/$repo/issues/{PR}/comments"`                                                  | Reply on the PR.                                |
-| `check_annotation` | `gh api --paginate "repos/$repo/commits/{HEAD_SHA}/check-runs"`, then the annotations for each run      | Fix the cause and verify the check.             |
+| Source             | Fetch with                                                                                                    | Resolvable?                       | How to reply                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
+| `review_thread`    | `mcp__github_extensions__get_review_comments` (carries `thread_node_id`)                                      | yes, via `resolve_review_thread`  | `gh api repos/$repo/pulls/{PR}/comments/{id}/replies --method POST -f body=...` |
+| `review_body`      | `gh api --paginate repos/$repo/pulls/{PR}/reviews` (state: APPROVED, CHANGES_REQUESTED, COMMENTED, DISMISSED) | dismissable for CHANGES_REQUESTED | `gh pr comment {PR} --repo "$repo" --body ...`                                  |
+| `issue_comment`    | `gh api --paginate repos/$repo/issues/{PR}/comments`                                                          | no                                | `gh pr comment {PR} --repo "$repo" --body ...`                                  |
+| `check_annotation` | `gh api --paginate repos/$repo/commits/{HEAD_SHA}/check-runs`, then each run’s annotations                    | no (re-run check)                 | Fix the underlying code                                                         |
 
 Deduplicate by `(source, id)`. Skip anything already `RESOLVED`, already replied
 to by the current user, or authored by the current user.
@@ -104,16 +109,18 @@ before any code changes land.
   directly, keeping changes minimal and scoped to the comment.
 - REJECT: make no code changes.
 
-Follow the project's safety, style and testing requirements. Leave unrelated
-code, comments and documentation alone.
+Honor project rules while editing:
+
+- Follow any skill that routes for the touched area.
+- No comments/docstrings on code that wasn't changed.
 
 ### 3.4 Verify the outcome
 
 - Re-read the edited file and confirm the change actually addresses the
   comment (not just compiles).
 - For non-trivial changes, run the scoped check the reviewer implied:
-  typecheck, the relevant test or project lint task. Run the full
-  suite when the project or user requires it.
+  typecheck, the one test, `hk check` on changed files. Do not run the full
+  test suite unless the project or user requires it.
 - If verification fails, iterate on the fix. Do not proceed to step 3.5 with a
   broken change.
 
@@ -172,8 +179,9 @@ Log one line per item as you go:
 
 After all items are processed, if any files changed:
 
-- Use the project's commit and push workflow on the verified PR head branch.
-  Keep required hooks and approvals. Do not push to the base branch.
+- Use the project's commit workflow to create a single focused commit like
+  `chore(review): address PR #N feedback`.
+- Push to the same branch.
 - Add the new commit SHA into any reply that referenced "will fix in a
   follow-up commit" - edit via `mcp__github_extensions__edit_review_comment`.
 
@@ -220,4 +228,5 @@ Left open intentionally:
 - Be concise in replies. One or two sentences max. Link to the commit if you
   made a change.
 - Nitpicks are optional but must still be acknowledged.
+- Invoke project skills when the item touches their area.
 - Stay scoped: address the item, nothing else. No opportunistic refactors.

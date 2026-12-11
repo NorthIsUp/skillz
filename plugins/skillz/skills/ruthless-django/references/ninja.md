@@ -1,6 +1,8 @@
 # Django Ninja schemas and routes
 
-Use these patterns only in projects that use Django Ninja.
+Where Django-ninja is the API layer, don't mix in DRF — no `ModelSerializer`, no
+`APIView`, no `ViewSet`. Ninja schemas are pydantic models, so the
+`ruthless-python` skill's typing bar applies to them unchanged.
 
 There is no serializer layer. `ninja.Schema` subclasses
 `pydantic.BaseModel`, so serialization is pydantic and every pydantic
@@ -38,7 +40,7 @@ class OrderIn(Schema):
 @router.get("/orders", response=list[OrderOut])
 @paginate
 def list_orders(request) -> QuerySet[Order]:
-    return Order.objects.for_user(request.user)
+    return selectors.orders_for(request.user)
 ```
 
 Derive from the model with `ModelSchema` rather than restating fields;
@@ -53,7 +55,3 @@ with an explicit field allowlist. Declare only additional or transformed
 fields. Do not introduce a version-specific `schemas.py` that restates
 the domain's fields, types, or normalization rules. A separate transport
 schema needs a concrete contract difference.
-
-A schema is the wire contract, nothing more. Business rules ride on the
-model or the service; validators enforce shape (ranges, formats, field
-interdependence), not policy that needs a database read.

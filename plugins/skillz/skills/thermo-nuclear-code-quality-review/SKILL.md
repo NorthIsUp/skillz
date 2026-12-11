@@ -5,7 +5,7 @@ description: When asked for a thermonuclear or unusually strict maintainability 
 
 # Thermo-Nuclear Code Quality Review
 
-Use this workflow only when the user requests an unusually strict maintainability review. A routine language review or a request to address existing feedback is not such a request.
+Use this skill for an unusually strict review focused on implementation quality, maintainability, abstraction quality, and codebase health.
 
 Above all, this skill should push the reviewer to be **ambitious** about code structure. Do not merely identify local cleanup opportunities. Actively search for "code judo" moves: restructurings that preserve behavior while making the implementation dramatically simpler, smaller, more direct, and more elegant.
 
@@ -73,7 +73,9 @@ Follow the [parallel review and synthesis workflow](references/review-axes.md). 
 
 ## Required Step: Apply the `skillz:ruthless-*` Skills
 
-Apply the project's scoped rules first. Load `skillz:ruthless-comments` and the standards for the stack the diff actually uses. Never grade an existing stack against `ruthless-project-defaults`.
+`ruthless-project-defaults` is for new project choices, not a review standard.
+
+The rules above are stack-agnostic. The `skillz:ruthless-*` skills hold the per-stack bar, and applying them is not optional. Before reviewing, load `skillz:ruthless-comments` and every language/framework skill the diff hits:
 
 | The diff touches                                                                             | Load                                                     |
 | -------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
@@ -84,7 +86,7 @@ Apply the project's scoped rules first. Load `skillz:ruthless-comments` and the 
 | signing, entitlements, `ExportOptions*.plist`, TestFlight / App Store workflows, ASC scripts | `skillz:ruthless-appstore`                               |
 | `mise.toml`, `mise.*.toml`, `mise-tasks/**`                                                  | `skillz:ruthless-mise`                                   |
 | `hk.pkl`                                                                                     | `skillz:ruthless-hk`                                     |
-| Git hooks shared by multiple tools                                                           | `skillz:ruthless-git`                                    |
+| git hooks, `mise-tasks/git/**`, branch and PR descriptions                                   | `skillz:ruthless-git`                                    |
 | PR bases, `gh stack`, agent briefs that open PRs                                             | `skillz:ruthless-stacks`                                 |
 | a stack with another `skillz:ruthless-*` skill                                               | that skill                                               |
 

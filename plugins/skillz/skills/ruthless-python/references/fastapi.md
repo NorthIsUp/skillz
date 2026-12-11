@@ -1,7 +1,9 @@
 # FastAPI
 
-For FastAPI projects only. Keep the project's chosen ORM, async runtime
-and test plugins; the integrations below illustrate one stack.
+For FastAPI projects. Read when adding an endpoint,
+wiring lifespan resources, designing dependencies, or testing a route.
+The Tortoise, HTTPX and AnyIO examples assume the project uses them;
+keep its chosen ORM, test client and async plugin.
 
 ## Route shape
 
@@ -83,7 +85,7 @@ Rules of thumb:
 
 Use the `lifespan` context manager — not the deprecated `on_event`.
 Run a `TaskGroup` inside lifespan for any background work that lives
-as long as the app. This example assumes Tortoise and AnyIO.
+as long as the app.
 
 ```python
 from contextlib import asynccontextmanager
@@ -110,7 +112,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     finally:
         await Tortoise.close_connections()
 
-app = FastAPI(lifespan=lifespan, title="Orders API")
+app = FastAPI(lifespan=lifespan, title="Clara API")
 app.include_router(users.router)
 app.include_router(tickets.router)
 ```
@@ -141,8 +143,8 @@ async def handle_domain_error(_: Request, exc: DomainError) -> JSONResponse:
 
 ## Testing
 
-In a suite using HTTPX, pytest and the AnyIO plugin, mount the app with
-`ASGITransport`. Otherwise keep the suite's own client and async marker.
+Use `httpx.AsyncClient` with FastAPI's ASGI transport. No
+`TestClient`, no sync requests, no event-loop wrangling.
 
 ```python
 import pytest
@@ -168,8 +170,8 @@ registered, a dep that fails to resolve).
 
 ## Don't
 
-- With Tortoise, derive compatible schemas with `pydantic_model_creator`
-  instead of repeating fields.
+- Don't define request/response models as standalone `BaseModel`s
+  duplicating Tortoise fields. Use `pydantic_model_creator`.
 - Don't put business logic in route handlers. The handler validates,
   dispatches to the model (Rule 5: `User.create_with_audit(...)`),
   and returns. If a handler is more than ~10 lines, the logic

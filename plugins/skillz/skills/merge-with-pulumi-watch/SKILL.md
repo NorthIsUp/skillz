@@ -13,15 +13,18 @@ allowed-tools:
 
 # merge-with-pulumi-watch
 
-Use only for an authorized merge with a confirmed post-merge Pulumi workflow.
-For pre-merge PR checks use [watch-ci](../watch-ci/SKILL.md). Take the repo,
-branch, workflow and environment from project configuration; the names below
-are examples. Follow the project's merge policy and delegation permissions.
+Land a PR that runs `pulumi-up` on merge and have a subagent watch the
+deployment so the main session doesn't block.
+
+For pre-merge PR checks use [watch-ci](../watch-ci/SKILL.md). Follow the
+project's merge policy and delegation permissions.
 
 ## When to use
 
-- The merge triggers a Pulumi deployment, for example `pulumi-up.yml` on
-  changes to `infra/**` on `main`.
+- A PR merging to `main` that touches `infra/**` (Pulumi code) — its
+  merge triggers the `pulumi-up.yml` GitHub Actions workflow. Check the
+  project's actual branch and path filters, such as `infra/platform/`,
+  `infra/core/`, `cloud_sql.py` or `__main__.py`.
 - You want the main agent to continue other work while pulumi runs
   (typically 3–10 minutes).
 
@@ -75,8 +78,9 @@ Steps:
    - Run `gh run view <id> --log` and extract the Pulumi summary
      (lines mentioning `+ <resource>`, `~ <resource>`, exports, total
      duration). Quote the summary block.
-   - Check expected exports in the configured environment. Report
-     presence only; never print secret values.
+   - If the PR description mentions new ESC env vars or stack
+     exports, verify those resolve via `pulumi env get
+     <ORG>/<PROJECT>/<ENV> <path>`. Report which are live, not their values.
 4. On failure:
    - `gh run view <id> --log-failed | head -200` to capture the
      actual error.

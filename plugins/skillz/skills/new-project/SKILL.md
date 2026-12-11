@@ -14,10 +14,11 @@ triggers:
 
 # new-project
 
-Use these templates for new repositories only. Respect an explicit stack
-or template first. For Python choices still open after selecting the scaffold,
-consult [ruthless-project-defaults](../ruthless-project-defaults/SKILL.md).
-For example, an explicit Django request uses its own scaffold and ORM.
+When the user wants to start a new Python, Rust or Apple project/repo, use Adam's
+existing GitHub template repos rather than hand-rolling config files.
+
+For Python choices the user and scaffold leave open, see
+[ruthless-project-defaults](../ruthless-project-defaults/SKILL.md).
 
 ## Templates
 
@@ -42,8 +43,8 @@ Bump versions with `mise run bump-{patch,minor,major}` — then commit and push.
 ## How to scaffold
 
 1. Confirm the language and the new repo name with the user.
-2. Pick the owner: default to `NorthIsUp` for personal projects; confirm the
-   organization for team projects.
+2. Pick the owner: default to `NorthIsUp` for personal projects; ask if it's
+   a Clara project (could be `clara-health` or similar org).
 3. Run:
 
    ```sh
@@ -63,7 +64,9 @@ Bump versions with `mise run bump-{patch,minor,major}` — then commit and push.
      build). `ruthless-appstore` covers each step; `ruthless-swift` covers the code.
 5. Update README title/description.
 6. Run `mise install && mise run sync` (Python) or `mise install` (Rust).
-7. For Python publishing, follow [ruthless-pypi](../ruthless-pypi/SKILL.md).
+7. For Python publishing: remind the user to configure PyPI trusted
+   publishing (Owner: `<owner>`, Repo: `<name>`, Workflow: `ci.yml`,
+   Environment: `pypi`).
 8. For Rust publishing: remind the user to add `CARGO_REGISTRY_TOKEN` as
    a repo secret.
 
