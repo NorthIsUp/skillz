@@ -1,13 +1,6 @@
 ---
 name: ruthless-mise
-description: |
-  Standing rules for mise: installing tools, task files, env vars and
-  secrets, profiles and per-worktree overrides. Use whenever adding a
-  tool, writing or editing a mise task or `mise.toml`, wiring a secret or
-  env var into a script, running a repo's build/test/lint commands, or
-  debugging "works locally, fails in CI". Also fires for "install X",
-  "add a task", "make this a script", "where does this env var come from",
-  and "pin the version".
+description: When configuring mise tools, profiles, environments or tasks.
 paths:
   - "**/mise.toml"
   - "**/mise.*.toml"

@@ -1,6 +1,6 @@
 ---
 name: worktree-from-origin-main
-description: Creating a git worktree — fetch first, base it on the remote default branch
+description: When creating a Git worktree.
 alwaysApply: true
 ---
 

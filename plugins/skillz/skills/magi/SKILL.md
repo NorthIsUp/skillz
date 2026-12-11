@@ -1,6 +1,6 @@
 ---
 name: magi
-description: Convene the MAGI — three deliberation personas (Melchior-1 the Scientist, Balthasar-2 the Engineer, Casper-3 the User) that independently evaluate a proposal and vote APPROVE / REJECT / CONDITIONAL, then reach a verdict by consensus or majority. Use to get a ruling on a design, plan, architecture decision, or PR. Triggers on "have the MAGI decide", "MAGI vote", "MAGI, rule on X", "deliberate this", "get a ruling on X", "convene the MAGI", or "/magi".
+description: On /magi or a request for a MAGI vote.
 ---
 
 # MAGI — Three-Persona Deliberation

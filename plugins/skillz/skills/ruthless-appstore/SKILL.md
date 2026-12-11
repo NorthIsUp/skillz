@@ -1,14 +1,6 @@
 ---
 name: ruthless-appstore
-description: |
-  Standing rules for shipping Apple apps: code signing, provisioning
-  profiles, TestFlight, App Store Connect API automation, CI uploads, and
-  macOS notarization. Use whenever touching an Xcode or XcodeGen project's
-  signing settings, ExportOptions.plist, a TestFlight or App Store
-  workflow, ASC API keys, certificates, 1Password signing items, or
-  GitHub signing secrets. Also fires for "ship to TestFlight", "set up
-  signing", "upload a build", "notarize", "why is the ASC icon grey",
-  "make a profile", and "new iOS/Mac app" (start from template-apple).
+description: When configuring Apple signing, notarization, TestFlight or App Store releases.
 paths:
   - "**/project.yml"
   - "**/*.pbxproj"

@@ -1,6 +1,6 @@
 ---
 name: session-name-emoji
-description: Naming or renaming a session — the name starts with an emoji
+description: When naming or renaming an agent session.
 alwaysApply: true
 ---
 

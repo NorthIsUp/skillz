@@ -1,15 +1,12 @@
 ---
 name: ruthless-django
-description: Django architecture — fat models and managers, thin handlers, layered validation, django-ninja schemas, ORM query discipline
-paths:
-  - "**/*.py"
+description: When designing, writing or reviewing Django models, queries, views or validation.
 ---
 
 # Ruthless Django
 
-Django-ninja is the API layer. Not DRF — no `ModelSerializer`, no
-`APIView`, no `ViewSet`. Ninja schemas are pydantic models, so the
-`ruthless-python` skill's typing bar applies to them unchanged.
+Keep the project's API framework and serializers. The Ninja and `asyncstdlib`
+examples and review checks apply only to projects using those libraries.
 
 ## Layout
 
@@ -253,57 +250,7 @@ that no test pins comes back.
 
 ## Schemas and routes
 
-There is no serializer layer. `ninja.Schema` subclasses
-`pydantic.BaseModel`, so serialization is pydantic and every pydantic
-tool is available and expected: `Field` constraints, `field_validator` /
-`model_validator`, `model_config`, discriminated unions, `Annotated`
-types, nested models. Anything you would have written as a DRF
-`SerializerMethodField`, `to_representation`, or a `validate_<field>`
-hook has a pydantic form — use it.
-
-```python
-class OrderItemOut(ModelSchema):
-    class Meta:
-        model = OrderItem
-        fields = ["id", "price", "quantity"]
-
-class OrderOut(ModelSchema):
-    customer_name: str
-    items: list[OrderItemOut]
-    total: Decimal
-
-    class Meta:
-        model = Order
-        fields = ["id", "created_at"]
-
-class OrderIn(Schema):
-    start_date: date
-    end_date: date
-
-    @model_validator(mode="after")
-    def dates_ordered(self) -> Self:
-        if self.start_date >= self.end_date:
-            raise ValueError("end_date must be after start_date")
-        return self
-
-@router.get("/orders", response=list[OrderOut])
-@paginate
-def list_orders(request) -> QuerySet[Order]:
-    return selectors.orders_for(request.user)
-```
-
-Derive from the model with `ModelSchema` rather than restating fields;
-hand-written `Schema` is for input shapes the model doesn't have.
-Computed values (`total` above) resolve from a model property or an
-annotated queryset — never a per-row loop in serialization.
-
-**Reuse canonical schemas in Ninja.** Before adding an API response
-schema, look for an existing domain schema or database-view model. Return
-an existing compatible schema directly; otherwise derive a `ModelSchema`
-with an explicit field allowlist. Declare only additional or transformed
-fields. Do not introduce a version-specific `schemas.py` that restates
-the domain's fields, types, or normalization rules. A separate transport
-schema needs a concrete contract difference.
+For Django Ninja projects, see [schemas and routes](references/ninja.md).
 
 A schema is the wire contract, nothing more. Business rules ride on the
 model or the service; validators enforce shape (ranges, formats, field
@@ -344,6 +291,8 @@ Same-app logic calls the service directly. A signal firing another app's
 signal is untraceable at 3am.
 
 ## Reject on sight
+
+The `ModelSchema` and DRF-to-Ninja rows apply only to Ninja APIs.
 
 | Smell                                             | Replace with                                           |
 | ------------------------------------------------- | ------------------------------------------------------ |

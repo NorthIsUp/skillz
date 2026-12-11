@@ -1,6 +1,6 @@
 ---
 name: ruthless-comments
-description: Everything you write — replies, PR bodies, commits, docs, code comments, docstrings
+description: When writing replies, documentation, comments, docstrings or change summaries.
 ---
 
 # Ruthless comments
@@ -44,7 +44,7 @@ hold. A caveat that belongs to one row goes _in_ that row.
 
 Asking for a decision is its own shape: the question is the message. Options
 one line each, each carrying its ID in a leading column or leading token (see
-`unique-option-numbering`), the recommended one marked and first, at most one
+[visual-formatting](../visual-formatting/SKILL.md#option-ids)), the recommended one marked and first, at most one
 line of why per option. The closing ask is `say **C1** or **C2**` — the ID is
 what they type back. No paragraph defending the recommendation — reasoning nests under
 the claim it supports, never floats as prose between the evidence and the ask.

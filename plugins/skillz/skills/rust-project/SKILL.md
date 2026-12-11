@@ -1,23 +1,13 @@
 ---
 name: rust-project
 version: 2.0.0
-description: |
-  Start a new Rust project from NorthIsUp/template-rust (gh repo create
-  --template), then add what a binary needs on top: multi-platform
-  release builds with SHA256 checksums and CHANGELOG-driven release
-  notes. Use when: "new rust project", "scaffold rust", "create rust
-  repo", "rust CI/CD", "release rust binaries".
+description: When setting up Rust binary releases, checksums or release notes.
 ---
 
-# Rust Project
+# Rust binary releases
 
+For scaffolding and package renaming, use [new-project](../new-project/SKILL.md).
 New Rust projects start from the template; this skill only adds what the template leaves out.
-
-```sh
-gh repo create <owner>/<name> --template NorthIsUp/template-rust --public --clone   # or --private
-```
-
-Then set `name` and `repository` in `Cargo.toml` and run `mise install` (the `new-project` skill has the full flow).
 
 ## What the template already sets up
 

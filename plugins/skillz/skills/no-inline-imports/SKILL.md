@@ -1,6 +1,6 @@
 ---
 name: no-inline-imports
-description: Imports go at the top of the module, including in type positions and for heavy or optional deps
+description: When adding or moving imports, including type-only imports.
 alwaysApply: true
 ---
 

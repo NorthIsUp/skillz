@@ -1,10 +1,13 @@
 ---
 name: watch-ci
-description: Waiting on PR CI after a push — stream each check as it finishes with a Monitor loop, never wait for the whole run
+description: When watching PR checks after a push.
 alwaysApply: true
 ---
 
 # Watch CI one check at a time
+
+This covers PR checks. For a requested post-merge Pulumi rollout, use
+[merge-with-pulumi-watch](../merge-with-pulumi-watch/SKILL.md) instead.
 
 After pushing to a PR, arm a Monitor that reports each check as soon as it
 finishes, and each failure with its error line. Don't hand CI to a subagent

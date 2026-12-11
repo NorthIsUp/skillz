@@ -1,14 +1,7 @@
 ---
 name: new-project
 version: 0.1.0
-description: |
-  Scaffold a new Python, Rust or Apple (iOS/macOS) project from Adam's
-  GitHub template repos. Uses gh repo create --template to start from a
-  fully-configured template (mise + hk + ruff/pyright/pytest,
-  clippy/rustfmt, or XcodeGen/SwiftPM/swift format + release CI that
-  publishes to PyPI, crates.io or TestFlight).
-  Use when asked to "create a new project", "scaffold a repo", "start a new
-  python/rust/iOS/Mac project", "new app", "new repo", or "bootstrap a project".
+description: When asked to scaffold a Python, Rust or Apple repository from a template.
 triggers:
   - new python project
   - new rust project
@@ -23,6 +16,9 @@ triggers:
 
 When the user wants to start a new Python, Rust or Apple project/repo, use Adam's
 existing GitHub template repos rather than hand-rolling config files.
+
+For Python choices the user and scaffold leave open, see
+[ruthless-project-defaults](../ruthless-project-defaults/SKILL.md).
 
 ## Templates
 

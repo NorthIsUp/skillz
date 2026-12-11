@@ -22,7 +22,8 @@ cancellation is on you.
 
 ## Which library
 
-Stop at the first rung that covers the job (Rule 7):
+Skip libraries the project doesn't use. Stop at the first remaining rung
+that covers the job (Rule 7):
 
 1. Native — `asyncio.TaskGroup`, `ExceptionGroup` / `except*`, `asyncio.timeout`.
 2. `asyncstdlib as a` — async `itertools` / `functools` / builtins.

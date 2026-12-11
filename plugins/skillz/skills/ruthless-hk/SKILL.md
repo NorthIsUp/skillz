@@ -1,13 +1,6 @@
 ---
 name: ruthless-hk
-description: |
-  Standing rules for hk, the git-hook and lint runner: hk.pkl shape,
-  steps, pre-commit stash behaviour, pre-push tests, and what to do when a
-  hook fails. Use whenever editing `hk.pkl`, adding a linter or check,
-  validating files after an edit, committing in a repo with hk, or
-  debugging a hook failure. Also fires for "lint this", "validate the
-  yaml", "the pre-commit hook failed", "add a check for X", and "hk
-  panics".
+description: When configuring hk, validating changes with hk or debugging failed checks.
 paths:
   - "**/hk.pkl"
   - "**/mise.hk.toml"

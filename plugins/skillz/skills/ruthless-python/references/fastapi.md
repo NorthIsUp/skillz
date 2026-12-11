@@ -1,7 +1,9 @@
 # FastAPI
 
-Depth on the FastAPI library default. Read when adding an endpoint,
+For FastAPI projects. Read when adding an endpoint,
 wiring lifespan resources, designing dependencies, or testing a route.
+The Tortoise, HTTPX and AnyIO examples assume the project uses them;
+keep its chosen ORM, test client and async plugin.
 
 ## Route shape
 

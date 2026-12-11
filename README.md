@@ -18,6 +18,28 @@ mise.toml                         # tool versions + tasks
 hk.pkl                            # lint pipeline
 ```
 
+## Choosing a skill
+
+The [shared startup policy](plugins/skillz/context/skill-precedence.md) puts
+local instructions and skills first, shared standards second and new-project
+defaults last. A local override can call the qualified `skillz:` skill for
+common steps when both are installed.
+
+| Task                                                 | Start here                                                                                   |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Choose an unspecified stack for a new Python API     | `ruthless-project-defaults` for open choices such as FastAPI; `new-project` for scaffolding. |
+| Start a Django project                               | Use the Django scaffold and ORM. `ruthless-django` applies; Ninja examples only if selected. |
+| Add an endpoint or async test to an existing project | Local conventions, then `ruthless-python`. Keep the framework, test plugin and dependencies. |
+| Scaffold a Rust repo vs. release a binary            | `new-project` vs. `rust-project`.                                                            |
+| Watch PR checks vs. a post-merge rollout             | `watch-ci` vs. `merge-with-pulumi-watch`.                                                    |
+
+Write one short trigger sentence in `description` (what the user says or
+what is happening). Move any instructions unique to an old description into
+the skill body. Keep the procedure in one `skills/<name>/SKILL.md` and
+link to optional examples. For a standing rule, link `rules/<name>.md` to that
+file. Use `paths` for file scopes and `alwaysApply: true` for mandatory
+session rules. Leave on-demand skills out of `rules/` entirely.
+
 ## Install as a Claude Code plugin
 
 From any Claude Code session:

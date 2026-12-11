@@ -1,6 +1,6 @@
 ---
 name: never-no-verify
-description: Committing or pushing when a git hook fails — never bypass it with --no-verify
+description: When committing, pushing or recovering from a hook failure.
 alwaysApply: true
 ---
 

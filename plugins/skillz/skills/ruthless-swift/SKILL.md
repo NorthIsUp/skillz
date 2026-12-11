@@ -1,13 +1,6 @@
 ---
 name: ruthless-swift
-description: |
-  Standing rules for Swift 6 code: strict concurrency, SwiftUI, Swift
-  Testing, SwiftPM packages and XcodeGen projects. Use whenever writing,
-  editing or reviewing a `.swift` file, a `Package.swift` or a
-  `project.yml`. Also fires for "fix this Swift 6 error", "main
-  actor-isolated", "Sendable", "make the Swift tests parallel", "golden
-  test", "SwiftUI paging scroll", "pixel art scaling", and "new iOS/Mac
-  app" (start from template-apple).
+description: When writing or reviewing Swift, SwiftUI, SwiftPM or XcodeGen projects.
 paths:
   - "**/*.swift"
   - "**/Package.swift"

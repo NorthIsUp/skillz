@@ -1,1 +1,0 @@
-../skills/unique-option-numbering/SKILL.md

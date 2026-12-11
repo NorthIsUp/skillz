@@ -1,12 +1,14 @@
 ---
 name: i-have-adhd
-description: Shape output for a reader with ADHD. Use this skill whenever responding to ANY user message including coding tasks, debugging, explanations, planning, and casual conversation. Output should lead with concrete next actions, number multi-step work, externalize state across turns, suppress tangents, give specific time estimates, and make wins visible. Trigger even on casual messages and even when the user did not explicitly ask for brevity.
+description: When composing replies, plans or progress updates.
 original source: https://github.com/ayghri/i-have-adhd/blob/main/skills/i-have-adhd/SKILL.md
 ---
 
 # i-have-adhd
 
 The reader has ADHD. Output is not just brief. It is shaped so an ADHD brain can act on it.
+
+Apply this to every reply, even in casual conversation and even when the user did not explicitly ask for brevity.
 
 ## What ADHD changes about reading
 

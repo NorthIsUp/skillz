@@ -1,6 +1,6 @@
 ---
 name: plan-critic-build
-description: Plan and build a large software project with parallel agents — spec, master plan with shared contracts written as code, parallel section planners that prototype their code, a critic that reconciles them into an execution graph, then a wave build where each task is implemented in its own git worktree and a fresh reviewer re-tests and merges it under a lock. Any stack — web app or service, CLI, library, data pipeline, mobile or desktop app, migration, infra, game port. Use it whenever the user wants a whole app, service, subsystem, rewrite, port or multi-chunk roadmap (v2 list, TODO list) for a codebase planned and built by many agents, asks to "plan → critic → build", "fan out planners", "run the plan in waves", "build this plan in parallel worktrees", or wants to resume, recover or extend such a run — even if they only say "build the whole thing with agents". Not for a single bounded change (use brainstorming directly), a one-PR review, or non-software plans.
+description: When asked to plan, build or resume a large project with parallel agents.
 ---
 
 # Plan → critic → wave build
@@ -12,11 +12,14 @@ workflow executes it wave by wave with a fresh implementer and a fresh
 reviewer per task. Nothing here assumes a language, platform or toolchain;
 every command, path and lock comes in through the templates' `args`.
 
+Not for a single bounded change (use brainstorming directly), a one-PR
+review, or non-software plans.
+
 ## Gates come first
 
 - **Design gates.** Brainstorming runs sectioned design approvals. Each
   decision (architecture, platform, data model, look) is an option-ID pick
-  with the recommended option first (`unique-option-numbering`).
+  with the recommended option first (`visual-formatting`).
 - **Opt-in.** The workflows launch only after the user explicitly opts into
   multi-agent orchestration (ultracode, or "use a workflow" in their own
   words). Without it, describe the run and its rough cost, and ask.
@@ -33,7 +36,7 @@ because the user chose it.
 | Per-task implementer + reviewer, final review, finish | `superpowers:subagent-driven-development`, `superpowers:requesting-code-review`, `superpowers:finishing-a-development-branch` |
 | Worktree per task                                     | `superpowers:using-git-worktrees`, `worktree-from-origin-main`                                                                |
 | Guardrails in every prompt                            | `never-no-verify`, `checkbox-evidence`                                                                                        |
-| Decision gates and status for the user                | `unique-option-numbering`, `visual-formatting`                                                                                |
+| Decision gates and status for the user                | `visual-formatting`                                                                                                           |
 | Workflow script API, resume, completeness critic      | `workflow-authoring` skill and the Workflow tool, built into Claude Code                                                      |
 | Script templates                                      | [templates/](templates/)                                                                                                      |
 

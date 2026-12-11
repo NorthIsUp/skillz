@@ -47,4 +47,38 @@ if [[ $out == *"b.md"* ]]; then fail "injected an unchanged rule"; fi
 if [ -e "$tmp/home/.claude/rules/skillz-b.md" ]; then fail "deleted rule not pruned"; fi
 [ -z "$(run)" ] || fail "re-injected an already-injected change"
 
+plugin="$root/plugins/skillz"
+mirror="$tmp/home/.claude/rules"
+touch "$mirror/skillz-ruthless-django.md" "$mirror/skillz-unique-option-numbering.md"
+echo '{"session_id":"upgrade"}' | env CLAUDE_PLUGIN_ROOT="$plugin" HOME="$tmp/home" TMPDIR="$tmp" "$plugin/bin/sync-rules"
+for skill in ruthless-django ruthless-project-defaults unique-option-numbering; do
+	[ ! -e "$mirror/skillz-$skill.md" ] || fail "unexpected rule: $skill"
+done
+for skill in ruthless-python typescript-exhaustive-switch; do
+	grep -q '^paths:' "$mirror/skillz-$skill.md" || fail "missing file scope: $skill"
+done
+for skill in ruthless-django ruthless-project-defaults; do
+	file="$plugin/skills/$skill/SKILL.md"
+	[ -f "$file" ] || fail "missing on-demand skill: $skill"
+	if grep -Eq '^(paths:|alwaysApply: true)' "$file"; then fail "eager skill: $skill"; fi
+done
+grep -q '^## Option IDs' "$mirror/skillz-visual-formatting.md" || fail "lost option IDs"
+
+mkdir "$tmp/cache"
+cp -R "$plugin/skills" "$plugin/context" "$tmp/cache/"
+context=$(CLAUDE_PLUGIN_ROOT="$tmp/cache" "$plugin/bin/codex-rules" | jq -er '.hookSpecificOutput.additionalContext')
+[[ $context == *"$(cat "$plugin/context/skill-precedence.md")"* ]] || fail "missing precedence"
+[[ $context == *'$skillz:visual-formatting'* ]] || fail "missing reply policy"
+for rule in "$plugin"/rules/*.md; do
+	name=${rule##*/}
+	name=${name%.md}
+	cmp -s "$mirror/skillz-$name.md" "$plugin/skills/$name/SKILL.md" || fail "rule drift: $name"
+	if grep -q '^alwaysApply: true' "$rule"; then
+		[[ $context == *"$(cat "$rule")"* ]] || fail "missing Codex rule: $name"
+	fi
+done
+for skill in ruthless-django ruthless-python ruthless-project-defaults typescript-exhaustive-switch; do
+	[[ $context != *"name: $skill"* ]] || fail "unexpected Codex rule: $skill"
+done
+
 echo "sync-rules: ok"

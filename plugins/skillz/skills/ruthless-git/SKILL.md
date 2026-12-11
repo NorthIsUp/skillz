@@ -1,13 +1,6 @@
 ---
 name: ruthless-git
-description: |
-  Standing rules for git hooks when several tools want the same hook
-  (hk, git-lfs, the repo's own scripts): one dispatcher per hook, a
-  numbered provider slot each, installed by a mise task. Use whenever
-  installing or editing git hooks, adding git-lfs or hk to a repo, writing
-  a post-checkout / pre-push / prepare-commit-msg hook, or debugging "my
-  hook never runs". Also fires for "git lfs pre-push didn't run", "hk
-  install refuses", and "bootstrap new worktrees".
+description: When installing or debugging Git hooks shared by multiple tools.
 paths:
   - "**/mise-tasks/git/**"
   - "**/.git/hooks/**"

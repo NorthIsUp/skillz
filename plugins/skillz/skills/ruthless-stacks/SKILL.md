@@ -1,12 +1,6 @@
 ---
 name: ruthless-stacks
-description: |
-  Standing rules for dependent PRs: any PR whose base is not the default
-  branch is a `gh stack`, never a hand-set base. Use whenever opening a PR,
-  setting or changing a PR's base, starting work that needs code from an
-  open PR, or briefing an agent that will open one. Also fires for "stack
-  this on #N", "base it on that branch", "retarget the PR", and "wait for
-  #N to merge first".
+description: When work depends on an open PR or targets a non-default branch.
 alwaysApply: true
 ---
 

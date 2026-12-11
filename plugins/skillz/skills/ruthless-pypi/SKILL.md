@@ -1,6 +1,6 @@
 ---
 name: ruthless-pypi
-description: Publish Python packages to PyPI using local API tokens, GitHub Trusted Publishing, and reusable mise tasks and workflow templates. Use when setting up or running a PyPI release or debugging upload authentication.
+description: When publishing Python packages or troubleshooting PyPI releases.
 ---
 
 # Ruthless PyPI

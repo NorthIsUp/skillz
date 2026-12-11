@@ -4,6 +4,9 @@ Depth on Rules 4 & 5 of `ruthless-python`. Read when designing a model,
 choosing between `BaseModel` and `dataclass`, writing a validator, or
 shaping a `pydantic-ai` agent.
 
+Use the settings, agent, AnyIO and ORM examples only where the project
+uses those integrations. Pydantic alone doesn't require them.
+
 ## BaseModel, RootModel, then dataclass
 
 - `BaseModel` for anything with named fields, internal or at a boundary.
@@ -203,7 +206,7 @@ Conventions:
 
 ## Tortoise ORM + pydantic (database models)
 
-For persistence, use Tortoise ORM. It's async-native (Rule 7), and its
+Tortoise ORM is async-native (Rule 7), and its
 pydantic integration lets the ORM model be the single source of truth
 for both the DB row _and_ the API/tool schema — no hand-written
 duplicate `BaseModel`s drifting from the table definition.

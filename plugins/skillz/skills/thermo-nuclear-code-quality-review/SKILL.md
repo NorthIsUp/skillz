@@ -1,6 +1,6 @@
 ---
 name: thermo-nuclear-code-quality-review
-description: Run an extremely strict maintainability review for abstraction quality, giant files, and spaghetti-condition growth. Use for a thermo-nuclear code quality review, thermonuclear review, deep code quality audit, or especially harsh maintainability review.
+description: When asked for a thermonuclear or unusually strict maintainability review.
 ---
 
 # Thermo-Nuclear Code Quality Review
@@ -72,6 +72,8 @@ Apply the baseline prompt above, plus these explicit review rules:
 Follow the [parallel review and synthesis workflow](references/review-axes.md). Run separate agents for files, apps or domains, code-unit roles, and a reviewer-selected dimension. Apply the loaded Ruthless rules within those passes, log findings as work progresses, and run the joint second pass before consolidating the review.
 
 ## Required Step: Apply the `skillz:ruthless-*` Skills
+
+`ruthless-project-defaults` is for new project choices, not a review standard.
 
 The rules above are stack-agnostic. The `skillz:ruthless-*` skills hold the per-stack bar, and applying them is not optional. Before reviewing, load `skillz:ruthless-comments` and every language/framework skill the diff hits:
 

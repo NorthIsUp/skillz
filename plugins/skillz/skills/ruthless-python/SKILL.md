@@ -1,14 +1,6 @@
 ---
 name: ruthless-python
-description: |
-  Modern Python best practices for any Python code in this workspace —
-  writing, editing, reviewing, or designing. Use this whenever touching
-  a `.py` file: it sets the bar for typing (100% typed, no bare `Any`),
-  data modeling (pydantic first), control flow (`match` over
-  `isinstance`), and concurrency (async-native, `TaskGroup`). Also fires
-  for related phrases like "make this more Pythonic", "type this
-  properly", "clean up this Python", "add types", "async this", or
-  reviewing a pull request that changes Python code.
+description: When designing, writing or reviewing Python.
 paths:
   - "**/*.py"
 ---
@@ -19,11 +11,18 @@ The standing bar for Python in this workspace. Declarative: each rule
 states _what_ good code looks like and _why_, so the principle applies
 to cases the rule doesn't literally cover.
 
+Follow the project's scoped instructions first. Keep its runtime, framework,
+test runner and configured checks.
+The package-specific examples below apply only where those packages are
+already in use. Don't install a dependency to match an example. See
+[no-inline-imports](../no-inline-imports/SKILL.md) for imports and the
+[standard library reference](references/stdlib.md) before adding a dependency.
+
 ## The bar
 
-- **Rule 1 — 100% typed.** Every signature, every attribute, every return. No untyped `def`, no implicit `Any` from a missing annotation. `**kwargs` is `**kwargs: Unpack[SomeTypedDict]` (PEP 692) whenever the keys are known, so every keyword is checked at the call site. Pyright and ty clean, both strict.
+- **Rule 1 — 100% typed.** Every signature, every attribute, every return. No untyped `def`, no implicit `Any` from a missing annotation. `**kwargs` is `**kwargs: Unpack[SomeTypedDict]` (PEP 692) whenever the keys are known, so every keyword is checked at the call site. Pass the configured type checks without weakening them.
 - **Rule 2 — `Any` is effectively banned.** Use it only when it is unambiguously the correct type, not the convenient one: a value that genuinely passes through untouched and could be anything, never one you then read, index, or call. An untyped third-party value is not that case — write a stub or validate it with pydantic at the boundary. `object` is the honest spelling for "anything, and I won't touch it without narrowing". Every `Any` carries a one-line comment saying why nothing narrower is correct.
-- **Rule 2a — `cast` and suppression comments need the user's approval.** `cast(...)`, `# type: ignore`, `# pyright: ignore[...]`, and `# ty: ignore[...]` assert something the checker could not prove, so they are a last resort, not a fix. First exhaust the honest routes: narrowing (`isinstance`, `match`, `assert`, `TypeGuard`/`TypeIs`), a correct annotation or generic, pydantic validation at the boundary, official stubs, a local stub, or an upstream stub fix. If one is still needed, stop and ask the user, naming the exact diagnostic and what you tried. An agent never grants itself this. Once approved, keep it to one place (a single typed helper rather than 15 call sites), name the rule it silences, and give it a one-line reason. Configure both checkers to error on an unused suppression, so a stale one can't outlive its cause.
+- **Rule 2a — `cast` and suppression comments need the user's approval.** `cast(...)`, `# type: ignore`, `# pyright: ignore[...]`, and `# ty: ignore[...]` assert something the checker could not prove, so they are a last resort, not a fix. First exhaust the honest routes: narrowing (`isinstance`, `match`, `assert`, `TypeGuard`/`TypeIs`), a correct annotation or generic, pydantic validation at the boundary, official stubs, a local stub, or an upstream stub fix. If one is still needed, stop and ask the user, naming the exact diagnostic and what you tried. An agent never grants itself this. Once approved, keep it to one place (a single typed helper rather than 15 call sites), name the rule it silences, and give it a one-line reason. Configure the project's checkers to error on an unused suppression, so a stale one can't outlive its cause.
 - **Rule 3 — Never return `list[Any]` or `dict[str, Any]`.** That's a missing type, not a type. Define a pydantic model (or a `TypedDict`) and return that. See `references/typing.md`.
 - **Rule 4 — Every class that carries state is a pydantic `BaseModel`.** That covers I/O boundaries (HTTP, queue, file, LLM tool call, config), internal value objects, and equally stateful context managers, accumulators, scopes and service objects: "it isn't data" is not an exception. Non-field state (a `ContextVar` token, a lock, a client) goes in a `PrivateAttr`; a field whose type is third-party gets `model_config = ConfigDict(arbitrary_types_allowed=True)`. A plain `class X:` with no base is only for a `Protocol`/ABC, an `Exception`, an `Enum`, or a framework base the class must subclass (a Django `Model`, a ninja `Router`). A wrapped list, dict, or scalar is a `RootModel[T]`. Use `@dataclass` only where pydantic isn't a dependency. JSON input is parsed straight into its model with `Model.model_validate_json(raw)`, never `json.loads` followed by dict access. Plain dicts are not a data model. See `references/pydantic.md`.
 - **Rule 5 — Methods live on the model, not in utility modules.** Behavior on an existing model belongs on that model; construction of another model belongs on the resulting model. Don't write `def _normalize_email(user: User) -> str` in a `helpers.py`; write `User.normalize_email(self) -> str`. Behavior belongs with the data it operates on. Reasons it matters:
@@ -88,7 +87,7 @@ to cases the rule doesn't literally cover.
 
   ```
 
-  When a class pattern can't express the check (element types, JSON shape, a regex), put a typed guard in the case: a function returning `TypeIs[T]` (or `TypeGuard[T]` when `T` isn't a subtype of the input) narrows the subject in the body, where a bare `bool` helper doesn't. Reach for `we-love-matchbox` first: `is_list_of` / `is_dict_of` and friends for containers, `is_json_object` / `is_json_array` for decoded JSON, and `ReFullmatch` / `ReSearch` as regex value patterns. Write your own guard only when it has none.
+  When a class pattern can't express the check (element types, JSON shape, a regex), put a typed guard in the case: a function returning `TypeIs[T]` (or `TypeGuard[T]` when `T` isn't a subtype of the input) narrows the subject in the body, where a bare `bool` helper doesn't. In projects using `we-love-matchbox`, reach for it first: `is_list_of` / `is_dict_of` and friends for containers, `is_json_object` / `is_json_array` for decoded JSON, and `ReFullmatch` / `ReSearch` as regex value patterns. Otherwise write your own typed guard.
 
   ```python
   from we_love.matchbox import ReFullmatch, is_list_of
@@ -104,19 +103,10 @@ to cases the rule doesn't literally cover.
 
 - **Rule 7 — Async-native. I/O is `async` wherever the library allows it.** Every network call, file read, subprocess, sleep, and DB query is awaited; a sync I/O call in async code is a bug unless a comment names why no async path exists. `TaskGroup` is the default concurrency primitive — never `asyncio.gather`, raw `create_task`, threads, or `concurrent.futures` without a specific reason in a comment.
 
-  **Reach in this order, and stop at the first rung that covers it:**
-
-  1. **Native structured concurrency** — `asyncio.TaskGroup`, `ExceptionGroup` / `except*`, `asyncio.timeout`. Stdlib, no dependency, and what every reader already knows.
-  2. **`asyncstdlib`** (`import asyncstdlib as a`) — async `itertools` / `functools` / builtins: `a.map`, `a.filter`, `a.zip`, `a.islice`, `a.cached_property`, `a.lru_cache`. Reads exactly like its sync counterpart, which is the point.
-  3. **`anyio`** — when you need what the stdlib lacks: memory object streams, `to_thread` / `from_thread`, cancel-scope nuance, or trio compatibility.
-  4. **The rest of `asyncio`** — primitives with no equivalent above (`Queue`, `Semaphore`, `Event`, loop internals).
-
-  Two rungs both work → take the higher one. See `references/async.md`.
-
-  **Paths are `anyio.Path`.** There's no stdlib async `pathlib`, so this is rung 3 by default, not by exception. Same API as `pathlib.Path`, awaitable: `await p.read_text()`, `await p.exists()`, `async for child in p.iterdir()`. Plain `pathlib.Path` is fine for pure path algebra that never touches the disk (`/` joins, `.name`, `.suffix`, `.parent`) and in sync-only code; the moment a path is read, written, stat'd, or globbed from async code, it's `anyio.Path`.
+  Use the project's async I/O layer for disk access. See [async patterns](references/async.md).
 
 - **Rule 8 — Succinct, low-magic.** Prefer comprehensions, model declarations, and stdlib iter tools over hand-rolled loops. Avoid metaclasses, dynamic class creation, monkeypatching, clever decorators. Some magic (descriptors, `__init_subclass__`, pydantic validators) earns its keep — pick it deliberately, never by default.
-- **Rule 9 — Tests are pytest; async tests use anyio.** No bare `asyncio` in tests, no `unittest`. Use `@pytest.mark.anyio` (or set `anyio_mode = "auto"`). Don't mock pydantic models — construct them; that's what they're for. Don't mock async iterators — use `asyncstdlib`. See "Testing" below.
+- **Rule 9 — Use the project's test runner and async plugin.** Don't mock pydantic models — construct them; that's what they're for. Don't mock async iterators — use real ones. See "Testing" below.
 
 - **Rule 10 — Never `pickle`. Serialize through pydantic.** `pickle.loads` on anything you didn't produce is arbitrary code execution, and even when the input is trusted the format is unversioned: the blob embeds a class path and an instance `__dict__`, so renaming the class, moving the module, or adding a field breaks every stored value with no migration path and no error until load. A pydantic model gives you a validated schema, JSON on the wire, and a place to put a version tag:
 
@@ -166,35 +156,11 @@ to cases the rule doesn't literally cover.
 
 ## Library defaults
 
-Reach for these first; don't introduce alternatives without a reason:
-
 - `pydantic` — data models, settings, validation.
-- `pydantic-ai` — LLM agents, tool calls, structured outputs.
-- `we-love-matchbox` — typed guards (`TypeGuard`/`TypeIs`) and regex value patterns for `match` cases (Rule 6).
-- `fastapi` — HTTP API. Async-native, pydantic-native. Routes take and return pydantic models; the OpenAPI schema in the docs _is_ the schema in the code. Pair with the Tortoise-derived schemas below — never hand-write a parallel `BaseModel` for an endpoint that returns a DB row. See `references/fastapi.md`.
-- `tortoise-orm` — async ORM. Use `tortoise.contrib.pydantic.pydantic_model_creator` to derive pydantic schemas straight from the ORM models, so the same source of truth covers both the DB row and the API/tool schema. See `references/pydantic.md`.
-- `asyncstdlib` (as `a`) — async equivalents of `itertools` / `functools` / `builtins` (`a.map`, `a.filter`, `a.zip`, `a.cached_property`). Rung 2 of Rule 7.
-- `anyio` — memory object streams, thread bridging, cancel scopes, `anyio.Path`, trio compatibility. Rung 3: what the stdlib doesn't cover.
-- `pytest` (+ anyio's pytest plugin) — tests.
 
-Before adding a new dependency, check whether `anyio` or `asyncstdlib` already covers it.
-
-## New projects
-
-Start from `NorthIsUp/template-python`: `gh repo create <owner>/<name> --template NorthIsUp/template-python --clone` (the `new-project` skill has the rename steps). It ships mise (Python 3.13, uv, ruff, hk, pkl), a uv-built package under `src/`, ruff with a broad rule set including `ANN`, pyright, pytest, and hk hooks (ruff + pyright on commit, pytest on push). One `ci.yml` tests every push; on `main`, a version bump (`mise run bump-{patch,minor,major}`) tags `v<version>`, publishes to PyPI by trusted publishing, and cuts a GitHub release.
-
-Template defaults that sit below this bar; fix them in a new project:
-
-- Pyright's `typeCheckingMode = "basic"` becomes `"strict"`, plus `reportImplicitOverride`, `reportMissingTypeStubs`, and `reportUnnecessaryTypeIgnoreComment` as errors, and `enableTypeIgnoreComments = false` so every suppression names its rule.
-- Add ty beside pyright: `[tool.ty.rules] all = "error"`, `[tool.ty.analysis] respect-type-ignore-comments = false`, run with `ty check --error-on-warning`.
-- Both checkers run from hk, on pre-commit and pre-push, and in CI through the same hk step, so local and CI can't disagree. Strict from the first commit is cheap; turning it on later means a sweep.
-- pytest's `asyncio_mode = "auto"` gives way to the anyio plugin (Rule 9).
-
-## Tooling
-
-- **Ruff is the formatter and the linter.** `ruff format` for formatting, `ruff check` for linting — one tool, one config. Not `black`, not `flake8`, not `isort`, not `pylint`. No formatting or style opinions in this skill or in code review; ruff decides. Configure rules in `[tool.ruff.lint]` in `pyproject.toml`; don't ship `# noqa` lines without an inline reason.
-- **Pyright and ty are the type-checkers, both strict.** Not mypy, not pytype. Pyright enforces Rules 1, 2, 3, and the exhaustiveness of Rule 6; ty catches `Any` leaking into typed code (`unsound-assignment`, `unsound-return-statement`) that pyright strict lets through. Configure pyright with `typeCheckingMode = "strict"` and ty with `all = "error"`, and treat warnings as errors in both. The pyright checks that matter most: `reportUnusedCoroutine`, `reportMissingTypeStubs`, `reportUnknownArgumentType`, `reportUnknownMemberType`, `reportImplicitOverride`.
-- **Run them through hk: `ruff format && ruff check --fix && pyright && ty check`.** Ruff does formatting and style; pyright and ty do correctness. hk is the canonical entry point on commit, push, and in CI.
+For an unspecified stack choice in a **new** Python project, see
+[ruthless-project-defaults](../ruthless-project-defaults/SKILL.md).
+For scaffolding and package renaming, use [new-project](../new-project/SKILL.md).
 
 ## When you're editing Python
 
@@ -202,7 +168,7 @@ Template defaults that sit below this bar; fix them in a new project:
 - **Type as you go.** Don't leave a function half-typed for "later".
 - **Model the data once.** If a dict is passed between three functions, it should be a pydantic model or `TypedDict` before the third — not a fourth.
 - **Co-locate behavior with data.** When you find yourself writing the second utility function that takes the same model as its first argument, stop and make both into methods on the model.
-- **Replace `isinstance` chains with `match**` at three arms or any tagged union.
+- **Replace `isinstance` chains with `match`** at three arms or any tagged union.
 - **Audit concurrency.** Loose `create_task` calls or bare `gather(..., return_exceptions=True)` are usually bugs in waiting — convert to a `TaskGroup`.
 
 ## Testing (the short version)
@@ -212,8 +178,8 @@ Template defaults that sit below this bar; fix them in a new project:
 - **Tests tell direct stories of the user journey they exercise.** Keep the meaningful setup, action, and outcome visible; use helpers to remove mechanical repetition without hiding the behavior or assertions under test.
 - **Every test must have a plain-English docstring.** Describe the human purpose, the setup and context of the situation, and the expected outcome. Explain why the scenario matters to a user; do not merely restate the test name or implementation steps.
 - **Check test reuse before deleting a production helper.** A private helper that is redundant in production may still belong in a test file. Inspect its test callers and move it into test support when it makes the tests DRY and keeps their user journeys clear. Do not expand repeated setup or orchestration inline merely to remove a helper; keep production behavior in its production owner and assertions visible in the tests.
-- Async: `@pytest.mark.anyio` on async tests; parametrize the backend if the code is supposed to work under both asyncio and trio.
-- Fixtures: use a fixture or factory fixture for test-data construction and dependency setup. Test-local action helpers may compose production calls when they remove repetition and keep the scenario readable. A test-file helper that builds and returns a domain object is a fixture, not a private function. `_make_user(...) -> User` becomes a `@pytest.fixture` returning the factory, so it composes with the fixtures it needs (`db`, `settings`, a stub clock) and a `conftest.py` can override it per package:
+- Async: in suites using the AnyIO pytest plugin, `@pytest.mark.anyio` on async tests; parametrize the backend if the code is supposed to work under both asyncio and trio.
+- Pytest fixtures: use a fixture or factory fixture for test-data construction and dependency setup. Test-local action helpers may compose production calls when they remove repetition and keep the scenario readable. A test-file helper that builds and returns a domain object is a fixture, not a private function. `_make_user(...) -> User` becomes a `@pytest.fixture` returning the factory, so it composes with the fixtures it needs (`db`, `settings`, a stub clock) and a `conftest.py` can override it per package:
 
   ```python
   @pytest.fixture
@@ -235,6 +201,8 @@ Template defaults that sit below this bar; fix them in a new project:
 See `references/pydantic.md` for model factory patterns.
 
 ## Anti-patterns (reject on sight)
+
+Use library-specific replacements only when the project already uses that library.
 
 | Smell                                                             | Replace with                                                    |
 | ----------------------------------------------------------------- | --------------------------------------------------------------- |

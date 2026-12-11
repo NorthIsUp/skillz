@@ -1,6 +1,6 @@
 ---
 name: server-rate-limiting
-description: when the claude api server has rate limiting
+description: When Claude API rate limits interrupt a session.
 ---
 
 # server side time outs

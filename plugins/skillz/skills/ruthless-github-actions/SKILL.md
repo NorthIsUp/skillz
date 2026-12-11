@@ -1,6 +1,6 @@
 ---
 name: ruthless-github-actions
-description: Apply the mise-based CI rules when creating, editing, or reviewing GitHub Actions workflows and the tasks they invoke.
+description: When changing or reviewing GitHub Actions workflows or their tasks.
 ---
 
 # Ruthless GitHub Actions
