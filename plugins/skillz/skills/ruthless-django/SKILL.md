@@ -251,6 +251,12 @@ Every list endpoint is paginated and has its query count asserted in a
 test — `django-debug-toolbar` locally, `assertNumQueries` in CI. An N+1
 that no test pins comes back.
 
+A variable holding a partial queryset, built to be composed into another
+query later (an `__in=` subquery, a `Subquery`/`Exists`, a `|` or `&`), ends
+in `_qs`: `released_reports_qs = Report.objects.filter(...).values("id")`.
+The suffix says it is lazy SQL, not rows: it never runs on its own and costs
+no round trip where it's used.
+
 ## Schemas and routes
 
 There is no serializer layer. `ninja.Schema` subclasses
